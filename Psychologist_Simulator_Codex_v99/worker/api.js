@@ -154,18 +154,19 @@ function sharedAchievement(request,url) {
      (card.kind==='completion' && used!==card.max)) return new Response(null,{status:404});
   const escape=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const title=escape(card.title+' · Симулятор психолога'),condition=escape(card.condition),joke=escape(card.joke);
-  const picture=card.image,absolutePicture=escape(url.origin+picture);
-  const address=escape(url.origin+'/?achievement='+id+'&used='+used+'&of='+offered+'&art='+shareArtVersion);
+  const base=new URL('.',url);
+  const picture=card.image,absolutePicture=escape(new URL(picture,base).href);
+  const address=escape(base.href+'?achievement='+id+'&used='+used+'&of='+offered+'&art='+shareArtVersion);
   const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title}</title><meta name="description" content="${joke} ${condition}">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Симулятор психолога">
   <meta property="og:title" content="${title}"><meta property="og:description" content="${joke} ${condition}">
   <meta property="og:url" content="${address}"><meta property="og:image" content="${absolutePicture}">
   <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${title}. ${joke} ${condition}">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${absolutePicture}"><meta name="twitter:image:alt" content="${title}"><link rel="stylesheet" href="/${shareCSS}"></head>
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${absolutePicture}"><meta name="twitter:image:alt" content="${title}"><link rel="stylesheet" href="./${shareCSS}"></head>
   <body><main class="share-landing"><h1 class="sr-only">${title}</h1>
   <img src="${picture}" width="1200" height="630" alt="${title}. ${joke} ${condition}">
-  <div class="final-actions"><a class="primary" href="/">Перейти к игре</a><a class="secondary" href="${picture}" download>Сохранить картинку</a></div>
+  <div class="final-actions"><a class="primary" href="${escape(base.pathname)}">Перейти к игре</a><a class="secondary" href="${picture}" download>Сохранить картинку</a></div>
   </main></body></html>`;
   return new Response(request.method==='HEAD'?null:page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
 }
@@ -173,17 +174,23 @@ function sharedAchievement(request,url) {
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/comparison/')) {
-      if (url.pathname === '/' || url.pathname === '/index.html') {
+    const basePath = env.BASE_PATH ?? '/';
+    if (!url.pathname.startsWith(basePath)) return new Response('Not found',{status:404});
+    const path = url.pathname.slice(basePath.length);
+    if (!path.startsWith('api/comparison/')) {
+      if (path === '' || path === 'index.html') {
         if(url.searchParams.has('achievement')) return sharedAchievement(request,url);
         return new Response(request.method === 'HEAD' ? null : html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
       }
-      return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found',{status:404});
+      if (!env.ASSETS) return new Response('Not found',{status:404});
+      if (basePath === '/') return env.ASSETS.fetch(request);
+      url.pathname = '/'+path;
+      return env.ASSETS.fetch(new Request(url,request));
     }
     if (request.method !== 'POST') return json({error:'method'},405);
     if (request.headers.get('origin') && request.headers.get('origin') !== url.origin) return json({error:'origin'},403);
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type') ?? '')) return json({error:'content-type'},415);
-    const action = url.pathname.slice('/api/comparison/'.length);
+    const action = path.slice('api/comparison/'.length);
     if (!['meeting','exclude','summary','feedback','events'].includes(action)) return json({error:'route'},404);
     let input, packet, rows, feedback, events;
     try {

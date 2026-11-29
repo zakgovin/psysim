@@ -69,6 +69,21 @@ for(const card of earned) {
   assert.ok(!link.includes(result.comparison.run));assert.ok(!markup.includes('app.js'));
 }
 const origin='https://fixture.example';
+const site = origin+'/psysim/';
+const mounted = {BASE_PATH:'/psysim/'};
+const mountedLink = achievementURL(scale,site+'index.html?old=yes');
+assert.equal(new URL(mountedLink).pathname,'/psysim/');
+const mountedPage = await worker.fetch(new Request(mountedLink),mounted);
+assert.equal(mountedPage.status,200);
+const mountedHTML = await mountedPage.text();
+assert.ok(mountedHTML.includes('href="/psysim/"'));
+assert.ok(mountedHTML.includes('content="'+site+'assets/achievements/'+scale.id+'.jpg'));
+assert.ok(mountedHTML.includes('content="'+site+'?achievement='+scale.id));
+const assetResponse = await worker.fetch(new Request(site+'style.css?v=123'),{
+  ...mounted, ASSETS:{fetch:req=>new Response(req.url)}
+});
+assert.equal(await assetResponse.text(),origin+'/style.css?v=123');
+assert.equal((await worker.fetch(new Request(origin+'/'),mounted)).status,404);
 for(const query of ['achievement=unknown','achievement=skill-scaling&used=1&of=2','achievement=no-homework&used=5&of=5','achievement=last-appointment&used=8&of=8']){
   assert.equal((await worker.fetch(new Request(origin+'/?'+query),{})).status,404);
 }

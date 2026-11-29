@@ -5,21 +5,25 @@ import {fileURLToPath} from 'node:url';
 import {extname, resolve, sep} from 'node:path';
 import worker from './server/index.js';
 
-const port = Number(process.argv[2] ?? 8765);
+const port = Number(process.env.PSYSIM_PUBLIC_URL ? (process.env.PORT ?? 8765) : (process.argv[2] ?? 8765));
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Укажите порт от 1 до 65535.');
-const origin = 'http://127.0.0.1:'+port;
+const publicURL = new URL(process.env.PSYSIM_PUBLIC_URL ?? 'http://127.0.0.1:'+port+'/');
+const {origin, pathname:basePath} = publicURL;
+if (!basePath.endsWith('/')) throw new Error('Путь приложения должен оканчиваться на /.');
 const root = fileURLToPath(new URL('./client',import.meta.url));
-const local = new URL('./runs/',import.meta.url);
+const local = process.env.PSYSIM_DATA_DIR ?? fileURLToPath(new URL('./runs/',import.meta.url));
 await mkdir(local,{recursive:true});
-const db = new DatabaseSync(fileURLToPath(new URL('browser.sqlite',local)));
+const db = new DatabaseSync(resolve(local,'browser.sqlite'));
+db.exec('PRAGMA busy_timeout=5000');
 db.exec('CREATE TABLE IF NOT EXISTS local_migrations(name TEXT PRIMARY KEY)');
 for (const name of ['0000_shared_decisions','0001_playtest','0002_story_decisions']) {
-  if (db.prepare('SELECT 1 FROM local_migrations WHERE name=?').get(name)) continue;
   const sql = await readFile(new URL('./database/'+name+'.sql',import.meta.url),'utf8');
-  db.exec('BEGIN');
+  db.exec('BEGIN IMMEDIATE');
   try {
-    db.exec(sql);
-    db.prepare('INSERT INTO local_migrations VALUES(?)').run(name);
+    if (!db.prepare('SELECT 1 FROM local_migrations WHERE name=?').get(name)) {
+      db.exec(sql);
+      db.prepare('INSERT INTO local_migrations VALUES(?)').run(name);
+    }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
@@ -53,15 +57,23 @@ const ASSETS = {
 };
 const server = createServer(async(req,res)=>{
   try {
-    if (!req.url.startsWith('/') || req.url.startsWith('//') || req.headers.host !== new URL(origin).host) {
+    if (!req.url.startsWith('/') || req.url.startsWith('//') || (!process.env.PSYSIM_PUBLIC_URL && req.headers.host !== publicURL.host)) {
       res.writeHead(400).end();return;
     }
-    const request = new Request(origin+req.url,{method:req.method,headers:req.headers,
+    const url = new URL(origin+req.url);
+    if (basePath !== '/' && url.pathname === basePath.slice(0,-1)) {
+      url.pathname = basePath;
+      res.writeHead(308,{location:url.href}).end();return;
+    }
+    // Passenger may strip the mount directory before forwarding a request.
+    if (!url.pathname.startsWith(basePath)) url.pathname = basePath+url.pathname.slice(1);
+    const request = new Request(url,{method:req.method,headers:req.headers,
       ...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})});
-    const response = await worker.fetch(request,{DB,ASSETS});
+    const response = await worker.fetch(request,{DB,ASSETS,BASE_PATH:basePath});
+    if (process.env.PSYSIM_RELEASE) res.setHeader('X-Psysim-Release',process.env.PSYSIM_RELEASE);
     res.writeHead(response.status,Object.fromEntries(response.headers));
     res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
   } catch (e) { console.error(e.message); if(!res.headersSent) res.writeHead(500); res.end(); }
 });
 server.on('error',e=>{console.error(e.message);process.exitCode=1;});
-server.listen(port,'127.0.0.1',()=>console.log('Симулятор психолога — '+origin+'\nОстановка: Ctrl+C'));
+server.listen(port,'127.0.0.1',()=>console.log('Симулятор психолога — '+publicURL.href));

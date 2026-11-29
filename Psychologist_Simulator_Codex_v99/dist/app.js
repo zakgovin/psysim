@@ -1,7 +1,7 @@
-import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=917df7ef9542';
+import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=2181b57b42a7';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
 import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=8102b77628b3';
-import {comparisonSync,requestComparison} from './comparison-sync.js?v=295464dd3495';
+import {comparisonSync,requestComparison} from './comparison-sync.js?v=bdee89c698f4';
 import {characters,characterFor} from './characters.js?v=243bb87af9ff';
 import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=6f3d1323bb1d';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
@@ -295,12 +295,12 @@ function prepareShareFiles(cards) {
   }
 }
 async function sendCard(card,button,file) {
-  const state=await shareAchievement(card,location.origin,navigator,file);
+  const state=await shareAchievement(card,document.baseURI,navigator,file);
   if(state==='copied')toast('Ссылка скопирована');
   if(state==='manual')button.parentElement.querySelector('[data-copy-card]').click();
 }
 function shareWidget(card) {
-  const url=achievementURL(card,location.origin);
+  const url=achievementURL(card,document.baseURI);
   const msg='Моё достижение в игре «Симулятор психолога» — «'+card.title+'». '+card.joke+' '+card.condition;
   const links=[
     ['ВКонтакте','https://vk.com/share.php?'+new URLSearchParams({url})],

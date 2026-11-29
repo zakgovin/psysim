@@ -1,0 +1,52 @@
+name: Publish psysim to Namecheap
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: psysim-namecheap
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and check the game
+        working-directory: Psychologist_Simulator_Codex_v99
+        run: |
+          npm run build
+          node tests/achievements.test.mjs
+          node tests/playtest.test.mjs
+          node tests/comparison.test.mjs
+          node tests/vera-author-criterion.test.mjs
+      - name: Upload release and restart the app
+        working-directory: Psychologist_Simulator_Codex_v99
+        env:
+          PSYSIM_FTP_HOST: ${{ secrets.PSYSIM_FTP_HOST }}
+          PSYSIM_FTP_USER: ${{ secrets.PSYSIM_FTP_USER }}
+          PSYSIM_FTP_PASSWORD: ${{ secrets.PSYSIM_FTP_PASSWORD }}
+        run: python3 scripts/deploy-namecheap.py
+      - name: Verify the public game and API
+        env:
+          GAME_URL: https://gamegestalt.net/psysim/
+        run: |
+          for try in {1..24}; do
+            if curl -fsS --max-time 10 -D "$RUNNER_TEMP/psysim-headers" -o "$RUNNER_TEMP/psysim-home" "${GAME_URL}?release=${GITHUB_SHA}" &&
+               grep -Fqi "x-psysim-release: ${GITHUB_SHA}" "$RUNNER_TEMP/psysim-headers" &&
+               grep -q 'Симулятор психолога' "$RUNNER_TEMP/psysim-home"; then
+              curl -fsS --max-time 20 "${GAME_URL}app.js" | grep 'earnedAchievements' >/dev/null
+              curl -fsS --max-time 20 -H 'Content-Type: application/json' -d '{"run":null,"rows":[{"version":"deploy-check","node":"M2-04","choice":"scale"}]}' "${GAME_URL}api/comparison/summary" | jq -e '.samples == [null]'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

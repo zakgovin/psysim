@@ -7,7 +7,7 @@ export async function requestComparison(action, body, signal) {
   else signal?.addEventListener('abort',cancel,{once:true});
   const timer = setTimeout(cancel,15000);
   try {
-    const response = await fetch('/api/comparison/'+action,{
+    const response = await fetch('./api/comparison/'+action,{
       method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:controller.signal
     });
     if (!response.ok) {

@@ -114,18 +114,18 @@ export function earnedAchievements(save,story) {
 }
 export const shareArtVersion = '4';
 export function achievementImage(card) {
-  return '/assets/achievements/'+card.id+'.jpg?v='+shareArtVersion;
+  return './assets/achievements/'+card.id+'.jpg?v='+shareArtVersion;
 }
-export function achievementURL(card,origin) {
-  const url=new URL('/',origin);
+export function achievementURL(card,baseURL) {
+  const url=new URL('.',baseURL);
   url.searchParams.set('achievement',card.id);
   url.searchParams.set('used',card.used);
   url.searchParams.set('of',card.offered);
   url.searchParams.set('art',shareArtVersion);
   return url.href;
 }
-export async function shareAchievement(card,origin,platform,file) {
-  const url=achievementURL(card,origin),title=card.title+' · Симулятор психолога';
+export async function shareAchievement(card,baseURL,platform,file) {
+  const url=achievementURL(card,baseURL),title=card.title+' · Симулятор психолога';
   const text=card.joke+'\n'+card.condition;
   const data={title,text,url};
   if(file && platform.share && platform.canShare) {
