@@ -44,6 +44,8 @@ jobs:
                grep -Fqi "x-psysim-release: ${GITHUB_SHA}" "$RUNNER_TEMP/psysim-headers" &&
                grep -q 'Симулятор психолога' "$RUNNER_TEMP/psysim-home"; then
               curl -fsS --max-time 20 "${GAME_URL}app.js" | grep 'earnedAchievements' >/dev/null
+              curl -fsS --max-time 20 "${GAME_URL}assets/office-portrait.webp" -o "$RUNNER_TEMP/psysim-office.webp"
+              test "$(file --brief --mime-type "$RUNNER_TEMP/psysim-office.webp")" = image/webp
               curl -fsS --max-time 20 -H 'Content-Type: application/json' -d '{"run":null,"rows":[{"version":"deploy-check","node":"M2-04","choice":"scale"}]}' "${GAME_URL}api/comparison/summary" | jq -e '.samples == [null]'
               exit 0
             fi
