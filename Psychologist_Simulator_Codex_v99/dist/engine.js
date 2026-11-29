@@ -1,4 +1,4 @@
-import {cohort, concertCohort, closing} from './comparison.js?v=8102b77628b3';
+import {cohort, concertCohort, closing} from './comparison.js?v=2ba55fff6cb4';
 import {libraryNotes, librarySources} from './library-notes.js?v=0601708d4840';
 import veraWording from './vera-wording-updates.js';
 import confidentialityWording from './confidentiality-wording-updates.js';
@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=100a185671f3';
 import {matches} from './conditions.js';
-import story from './story.js?v=879f2bfd4da4';
+import story from './story.js?v=b55979fe0938';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -270,6 +270,22 @@ function refreshChoiceRevision(save) {
   save.choiceRevision = 1;
 }
 
+function restoreContactNote(save) {
+  const index=save.notebook.findIndex(n=>n.source==='A1-12' && n.text==='Вопрос Антона о контакте психолога с Ольгой остался открытым.');
+  const answered=snapshot=>(snapshot?.history?.A1 ?? (snapshot?.active?.meeting==='A1' ? snapshot.active.state : null))?.closing==='leave';
+  if (index<0 || !answered(save)) return;
+  save.notebook[index].text='Перед завершением встречи Антон ещё раз спросил о контакте психолога с Ольгой.';
+  const source='A1-12/leave';
+  if (save.notebook.some(n=>n.source===source)) return;
+  const after=save.notebook.findIndex((n,i)=>i>index && n.source!=='A1-12');
+  const at=after<0 ? save.notebook.length : after;
+  const text=nodes['A1-12'].choices.find(c=>c.id==='leave').conditional_notebook[0].text;
+  save.notebook.splice(at,0,{client:'A',meeting:'A1',source,text});
+  for (const cp of save.sceneCheckpoints) {
+    if (answered(cp) && cp.notebookLength>=at) cp.notebookLength++;
+  }
+}
+
 export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];s.sceneCheckpoints=s.sceneCheckpoints.filter(c=>c.active.meeting!=='A1'||c.active.contentRevision===2||c.active.node==='A1-00I');if(s.active?.meeting==='A1'&&s.active.node?.startsWith('A1-'))s.active.state.practice_result??='';const wording=s.active?.meeting==='M1'?m1Wording:s.active?.meeting==='A1'?antonWording:null;if(wording){for(const line of [...(s.active.queue||[]),s.active.context])if(line&&wording[line.text])line.text=wording[line.text];}for(const active of [s.active,...s.sceneCheckpoints.map(c=>c.active)])for(const line of [...(active?.queue||[]),active?.context])if(line){if(active?.node==='A1-04'&&active.state?.entry==='trigger'){if(line.text==='Вот после этой фотографии я и написал. Сейчас прочитаю, как было.'||line.text==='Вот после этой фотографии я и разозлился. Сейчас прочитаю переписку с начала.')line.portrait='showing';if(line.text==='Антон берёт телефон с подлокотника и открывает переписку.'){line.text='Антон поворачивает телефон к себе и открывает переписку.';line.portrait='reading';line.when={entry:'trigger'};}}if(active?.meeting==='A1'&&antonWording[line.text])line.text=antonWording[line.text];if(active?.meeting==='V1'&&veraWording[line.text])line.text=veraWording[line.text];if(confidentialityWording[line.text])line.text=confidentialityWording[line.text];}
   for (const active of [s.active, ...s.sceneCheckpoints.map(c => c.active)]) {
     // These saves may already be waiting on a choice introduced or expanded since the last visit.
@@ -393,6 +409,12 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
     if (note.source === 'V1-08') note.text = veraWording[note.text] ?? note.text;
   }
   if (!s.choiceRevision) refreshChoiceRevision(s);
+  restoreContactNote(s);
+  for (const active of [s.active,...s.sceneCheckpoints.map(cp=>cp.active)]) {
+    if (active?.node==='A3-21' && active.phase==='choice') {
+      active.options=nodes['A3-21'].choices.filter(c=>matches(c.when,active.state)).map(c=>c.id);
+    }
+  }
   s.tutorial??={stage:s.active||s.completed.length?'done':'library',libraryVisited:false,notebookVisited:false};for(const n of appointmentNotes())if(!s.notebook.some(x=>x.client===n.client&&x.text===n.text))s.notebook.push(n);return s;}
 function requireThat(ok,message) {if(!ok)throw new Error(message);}
 function addNotes(save,texts,source) {
@@ -663,7 +685,12 @@ function veraClosingDetail(state, fallback) {
     if (state.summary_attempted) return 'Вера заметила, как подолгу сидит над письмом. Почему ей бывает так трудно закончить, для неё пока открытый вопрос.';
   }
   if (state.understanding && !state.goal && state.direction_named) {
-    if (state.author_contact_matters && state.plan === 'vacancy') return 'Вере важно, чтобы на новой должности осталось время на работу с авторами. Сколько его будет, ей ещё предстоит выяснить в редакции.';
+    if (state.author_contact_matters && state.plan === 'vacancy') {
+      const next = state.role_criteria
+        ? 'Вы пока не выбрали, к чему вернуться вместе, если Вера снова застрянет перед отправкой письма.'
+        : 'Вы пока не разобрали, как выглядел бы подходящий ей рабочий день. А узнать, какие обязанности предлагают на самом деле, можно только в редакции.';
+      return 'Вере важно, чтобы на новой должности осталось время на работу с авторами. ' + next;
+    }
     if (!state.role_criteria && state.plan === 'vacancy') return 'Вера знает, о чём хочет спросить в редакции. Вы пока не обсудили, какой ответ поможет ей решить, подходит ли эта работа.';
     if (state.author_contact_matters && state.plan === 'current') return 'Вере важно сохранить работу с авторами. Она хочет обсудить, что сможет решать сама в своём издательстве.';
     if (!state.role_criteria && state.plan === 'current') return 'Вера решила поговорить о своей роли в издательстве. Вы пока не выяснили, какой ответ поможет ей решить, хочет ли она остаться.';
@@ -682,7 +709,7 @@ export function clientOutcomes(save) {
     if (!achieved) {
       detail=Object.entries(info.gaps).find(([key])=>missing.includes(key))[1];
       if (client === 'marina' && state.pressure_pending && state.late_agreement_review === 'keep') {
-        detail = 'Вы снова предложили Марине вернуться к прежнему порядку. Она сказала, что с этим не согласна, и пока не хочет назначать встречу.';
+        detail = 'Вы снова предложили Марине вернуться к прежнему порядку. Марина ответила, что её такой совет не устраивает.';
       } else if (client === 'marina' && missing[0] === 'understanding' && !state.pressure_pending && !state.old_doubt_pending) {
         detail = state.m2_understanding
           ? 'Марина замечает, когда боится кого-то подвести. Ей пока трудно вовремя понять, хватит ли у неё сил на просьбу.'

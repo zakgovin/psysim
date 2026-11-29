@@ -13,19 +13,19 @@ export const characters = {
         "alt": "Вера раскрыла блокнот на коленях и пишет карандашом."
       },
       "rehearsing": {
-        "src": "./assets/characters/vera-rehearsing.png",
+        "src": "./assets/characters/vera-rehearsing.webp",
         "alt": "Вера поправляет очки, подбирая слова для разговора."
       },
       "attentive": {
-        "src": "./assets/characters/vera-seated-v2.png",
+        "src": "./assets/characters/vera-seated-v2.webp",
         "alt": "Вера сидит в кресле, положив руки на колени, и смотрит на психолога."
       },
       "thoughtful": {
-        "src": "./assets/characters/vera-thoughtful-v2.png",
+        "src": "./assets/characters/vera-thoughtful-v2.webp",
         "alt": "Вера задумалась, опустив взгляд и переплетя пальцы на коленях."
       },
       "speaking": {
-        "src": "./assets/characters/vera-speaking-v2.png",
+        "src": "./assets/characters/vera-speaking-v2.webp",
         "alt": "Вера говорит, слегка подняв руку открытой ладонью вверх."
       }
     },
@@ -63,10 +63,10 @@ export const characters = {
       watch:{src:'./assets/characters/anton-watch.webp',alt:'Антон опускает взгляд на часы на левом запястье.'},
       smiling:{src:'./assets/characters/anton-smiling.webp',alt:'Антон чуть опустил взгляд и улыбается, положив руки на колени.'},
       speaking:{src:'./assets/characters/anton-speaking.webp',alt:'Антон говорит, чуть подняв раскрытую ладонь.'},
-      seated:{src:'./assets/characters/anton-seated.png',alt:'Антон сидит, положив руки на колени, и смотрит на психолога.'},
-      reading:{src:'./assets/characters/anton-reading.png',alt:'Антон смотрит в телефон и читает переписку.'},
-      showing:{src:'./assets/characters/anton-showing-photo.png',alt:'Антон показывает на телефоне фотографию Кирилла и Павла, которые вместе собирают велосипед.'},
-      thoughtful:{src:'./assets/characters/anton-thoughtful.png',alt:'Антон сцепил руки и задумался, отведя взгляд.'}
+      seated:{src:'./assets/characters/anton-seated.webp',alt:'Антон сидит, положив руки на колени, и смотрит на психолога.'},
+      reading:{src:'./assets/characters/anton-reading.webp',alt:'Антон смотрит в телефон и читает переписку.'},
+      showing:{src:'./assets/characters/anton-showing-photo.webp',alt:'Антон показывает на телефоне фотографию Кирилла и Павла, которые вместе собирают велосипед.'},
+      thoughtful:{src:'./assets/characters/anton-thoughtful.webp',alt:'Антон сцепил руки и задумался, отведя взгляд.'}
     },
     nodes:{'A1-03A':'showing'},
     lineLooks:{'A1-03A':[[0,'seated'],[4,'showing']]},
@@ -81,10 +81,10 @@ export const characters = {
     looks: {
       reflecting: {src:'./assets/characters/marina-reflecting.webp',alt:'Марина опустила взгляд на сумку и задумалась.'},
       explaining: {src:'./assets/characters/marina-explaining.webp',alt:'Марина говорит, слегка приподняв открытую ладонь.'},
-      'phone-reading': {src:'./assets/characters/marina-phone-reading.png',alt:'Марина смотрит в телефон, держа его перед собой.'},
-      'phone-lap': {src:'./assets/characters/marina-phone-lap.png',alt:'Марина смотрит на психолога. Телефон лежит у неё на коленях экраном вниз.'},
-      'standing': {src:'./assets/characters/marina-standing.png',alt:'Марина встала и держит сумку в руке. Телефон убран.'},
-      'seated-attentive': {src:'./assets/characters/marina-seated-attentive.png', alt:'Марина сидит на краю кресла, придерживая сумку на коленях.'}
+      'phone-reading': {src:'./assets/characters/marina-phone-reading.webp',alt:'Марина смотрит в телефон, держа его перед собой.'},
+      'phone-lap': {src:'./assets/characters/marina-phone-lap.webp',alt:'Марина смотрит на психолога. Телефон лежит у неё на коленях экраном вниз.'},
+      'standing': {src:'./assets/characters/marina-standing.webp',alt:'Марина встала и держит сумку в руке. Телефон убран.'},
+      'seated-attentive': {src:'./assets/characters/marina-seated-attentive.webp', alt:'Марина сидит на краю кресла, придерживая сумку на коленях.'}
     },
     nodes: Object.fromEntries(['02','03A','03B','03C','04A','04B','05','06','06R','06J','07','07A','07B','07C','08','08F','09','10','11O','11T','11N','11L','12','13R','14'].map(id=>['M1-'+id,'phone-lap'])),
     // Zero-based displayed-line positions in these unconditional blocks.

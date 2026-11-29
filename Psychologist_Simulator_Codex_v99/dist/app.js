@@ -1,9 +1,9 @@
 import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=2181b57b42a7';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
-import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=8102b77628b3';
+import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=2ba55fff6cb4';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=bdee89c698f4';
-import {characters,characterFor} from './characters.js?v=243bb87af9ff';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=6f3d1323bb1d';
+import {characterFor} from './characters.js?v=e06c27c2afea';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=8162889b04df';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -48,12 +48,13 @@ function feedbackDraft(kind) {
     purchase:null,reason:null,detail:'',review:'',sending:false};
 }
 function openFeedback(kind) {
-  feedback=feedbackDraft(kind);view='feedback';render();window.scrollTo(0,0);
+  const back=routeFor(view,noteId);feedback=feedbackDraft(kind);visit('feedback');
+  history.replaceState({...history.state,feedbackBack:back,feedbackKind:kind},'');render();window.scrollTo(0,0);
   document.getElementById('feedback-title')?.focus({preventScroll:true});
 }
 function leaveFeedback(draft,submitted=false) {
   if (draft!==feedback) return;
-  view=draft.back;feedback=null;render();
+  visit(draft.back,history.state?.feedbackBack?.id ?? null);feedback=null;render();
   document.querySelector(draft.kind==='issue'?'[data-issue]':'[data-survey]')?.focus({preventScroll:true});
   window.scrollTo(0,draft.windowY ?? 0);
   const workspace=app.querySelector('.workspace');
@@ -132,9 +133,6 @@ const icons={
   lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',settings:'M4 7h16M4 17h16M8 4v6M16 14v6',home:'M3 10 12 3l9 7M5 9v12h14V9M9 21v-8h6v8',book:'M12 5v16M12 5C9 2 4 3 3 4v15c3-2 7-1 9 2 2-3 6-4 9-2V4c-1-1-6-2-9 1',notes:'M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 12h5',study:'m2 9 10-5 10 5-10 5L2 9M6 12v5c4 3 8 3 12 0v-5M22 9v7',arrow:'M4 12h16m-6-6 6 6-6 6',close:'m6 6 12 12M18 6 6 18',type:'M3 5h12M9 5v15M16 12h6M19 12v8'};
 const icon=(k,cssClass='')=>`<svg${cssClass ? ` class="${cssClass}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]||icons.arrow}"/></svg>`;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Preload the current client's poses so the first change has no empty frame.
-const portraitCache=new Map();
-function preloadPortraits(client){for(const look of Object.values(characters[client]?.looks||{})){if(portraitCache.has(look.src))continue;const img=new Image();img.src=look.src;portraitCache.set(look.src,img);}}
 const money=x=>new Intl.NumberFormat('ru-RU').format(x)+' ₽';
 const speech=x=>esc(form(x,save.profile?.gender||'male'));
 const helpText={
@@ -163,6 +161,9 @@ function dispatch(action,revision=save?.revision){
     if (action.type==='reset') { try {sharedStats.stage(previous);} catch {} }
     const next=apply(save,action);localStorage.setItem(KEY,JSON.stringify(next));save=next;problem='';
     if(action.type==='reset' || action.type==='resetScene'){trail=[];trailRevision=-1;try{sessionStorage.removeItem(trailKey);}catch{}trailKey='';}
+    if (action.type==='start' || action.type==='setup' || action.type==='reset' || action.type==='resetScene' || !!previous.active!==!!next.active) {
+      history.replaceState({psysim:routeFor('home')},'');
+    }
     render();stageMilestones(playtestEvents(previous,next,action));
     if (previous.completed.length!==next.completed.length || action.type==='resetScene' || action.type==='reset') syncReports();
     if (action.type==='reset' && previous.comparison) { try {sharedStats.forgetSent(previous.comparison.run);} catch {} }
@@ -212,18 +213,58 @@ function shell(body, finalTitle) {
   app.innerHTML=`<div class="shell ${active?'session':''} ${body.includes('vn-scene')?'novel':''}"><aside class="rail"><nav>${nav}</nav></aside><main class="workspace">${header}${body}</main><nav class="mobile-nav" aria-label="Основные разделы">${nav}</nav></div>`;
   bind();
 }
-function scene(){if(save.active)preloadPortraits(save.active.meeting[0]);const character=characterFor(save.active);return `<div class="vn-scene" data-portrait-slot="${save.active?.meeting[0]||'room'}"><div class="scene-canvas"><picture><source media="(orientation: portrait)" srcset="./assets/office-portrait.webp"><img class="room-image" src="./assets/office.png" alt="Кабинет психолога: кресло у окна, книги и небольшой столик"></picture>${character?`<img class="client-sprite client-${character.id}" data-look="${esc(character.look)}" src="${character.src}" alt="${esc(character.alt)}">${character.phoneOnArmrest?'<img class="scene-phone" src="./assets/characters/phone-on-armrest.svg" alt="Телефон лежит на подлокотнике экраном вверх.">':""}`: ""}</div></div>`;}
+function scene(){const character=characterFor(save.active);return `<div class="vn-scene" data-portrait-slot="${save.active?.meeting[0]||'room'}"><div class="scene-canvas"><picture><source media="(orientation: portrait)" srcset="./assets/office-portrait.webp"><img class="room-image" src="./assets/office.png" alt="Кабинет психолога: кресло у окна, книги и небольшой столик"></picture>${character?`<img class="client-sprite client-${character.id}" data-look="${esc(character.look)}" src="${character.src}" alt="${esc(character.alt)}">${character.phoneOnArmrest?'<img class="scene-phone" src="./assets/characters/phone-on-armrest.svg" alt="Телефон лежит на подлокотнике экраном вверх.">':""}`: ""}</div></div>`;}
+// History remembers open pages only. The saved game owns the current reply and decisions.
+function routeFor(page, id=null) {
+  return {page, id, run:save?.comparison?.run ?? null, meeting:save?.active?.meeting ?? null};
+}
+function visit(page, id=null) {
+  const target=routeFor(page,id), previous=history.state?.psysim;
+  if (previous?.page!==page || previous.id!==id || previous.run!==target.run || previous.meeting!==target.meeting) {
+    const parent=history.state?.from;
+    if (page!=='feedback' && parent?.page===page && parent.id===id && parent.run===target.run && parent.meeting===target.meeting) {
+      history.back();
+    } else {
+      history.pushState({psysim:target,from:previous},'');
+    }
+  }
+  view=page;
+  noteId=id;
+}
+function restorePage() {
+  const route=history.state?.psysim;
+  const valid=route && save?.profile && route.run===(save.comparison?.run ?? null)
+    && route.meeting===(save.active?.meeting ?? null);
+  const page=valid ? route.page : 'home';
+  view=['home','notebook','settings','reset','library','training','note','feedback'].includes(page) ? page : 'home';
+  if (save?.active && ['library','training','note'].includes(view)) view='home';
+  noteId=view==='note' ? route.id : null;
+  if (view==='note' && !save.ownedNotes.includes(noteId)) view='library';
+  if (view==='notebook' && save.active) noteClient=save.active.meeting[0];
+  if (view==='feedback') {
+    const back=history.state?.feedbackBack;
+    if (!feedback && back) {
+      view=back.page; noteId=back.id;
+      feedback=feedbackDraft(history.state.feedbackKind==='survey' ? 'survey' : 'issue'); view='feedback';
+    }
+    if (!feedback) view='home';
+  } else feedback=null;
+  if (!valid || route.page!==view) history.replaceState({psysim:routeFor(view,noteId)},'');
+}
+window.addEventListener('popstate',()=>{
+  closeModal();restorePage();render();window.scrollTo(0,0);
+});
 function goView(v){
   if (save.active && !['home','notebook','settings'].includes(v)) return;
   if (view === 'feedback') feedback=null;
   if (v === 'notebook' && view !== v && save.active) noteClient = save.active.meeting[0];
-  view = v;
+  visit(v);
   if (!save.active && ['library','notebook'].includes(v) && save.tutorial.stage !== 'done') {
     dispatch({type:'tutorialVisit',page:v});
   } else render();
   window.scrollTo(0,0);
 }
-function onboarding(){app.innerHTML=`<main class="onboarding"><div class="game-logo"><img src="./assets/logo-approved.png" alt="Симулятор психолога" width="1774" height="887"></div><form class="setup-box" id="setup"><label for="name">Имя игрока</label><input id="name" name="name" type="text" maxlength="40" placeholder="Ваше имя" autocomplete="given-name" required><fieldset class="gender-field"><legend>Пол игрока</legend><div class="radio-group"><label><input type="radio" name="gender" value="male" checked>Мужской</label><label><input type="radio" name="gender" value="female">Женский</label></div></fieldset><p class="notice">Это игра с вымышленными персонажами и условностями. Она не даёт квалификации психолога. Для работы психологом необходимо высшее психологическое образование.</p><button class="primary" type="submit">Начать игру ${icon('arrow')}</button>${problem?`<p role="alert" class="error">${esc(problem)}</p>`:''}</form></main>`;document.querySelector('#setup').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget);dispatch({type:'setup',name:f.get('name'),gender:f.get('gender')});window.scrollTo(0,0);};}
+function onboarding(){app.innerHTML=`<main class="onboarding"><div class="game-logo"><img src="./assets/logo-approved.webp" alt="Симулятор психолога" width="1774" height="887"></div><form class="setup-box" id="setup"><label for="name">Имя игрока</label><input id="name" name="name" type="text" maxlength="40" placeholder="Ваше имя" autocomplete="given-name" required><fieldset class="gender-field"><legend>Пол игрока</legend><div class="radio-group"><label><input type="radio" name="gender" value="male" checked>Мужской</label><label><input type="radio" name="gender" value="female">Женский</label></div></fieldset><p class="notice">Это игра с вымышленными персонажами и условностями. Она не даёт квалификации психолога. Для работы психологом необходимо высшее психологическое образование.</p><button class="primary" type="submit">Начать игру ${icon('arrow')}</button>${problem?`<p role="alert" class="error">${esc(problem)}</p>`:''}</form></main>`;document.querySelector('#setup').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget);dispatch({type:'setup',name:f.get('name'),gender:f.get('gender')});window.scrollTo(0,0);};}
 
 function home(){if(save.receipt){receipt();return;}if(save.completed.length===9){finalScreen();return;}const m=DATA.order[save.completed.length],p=people[m[0]],stage=save.tutorial.stage;let text,button;
 if(stage==='library'){text='Клиент будет через три часа. Освежу пока знания.';button='<button class="choice" data-view="library">Посмотреть Библиотеку</button>';}
@@ -383,7 +424,7 @@ function finalScreen(){
   shell(`<div class="final-page">
     <div class="result-summary">
       <p class="result-score"><strong>${outcomes.filter(c=>c.achieved).length}</strong> <span>из 3 клиентов</span></p>
-      <p class="result-caption">Удалось понять проблему и выбрать цель</p>
+      <p class="result-caption">Удалось вместе разобраться в трудности и определить, как работать с ней дальше</p>
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
@@ -463,7 +504,7 @@ function showComparison(retry=false) {
 function openModal(title,body){modalReturn=document.activeElement;modal.innerHTML=`<header class="modal-header"><h2>${esc(title)}</h2><button class="close" aria-label="Закрыть">${icon('close')}</button></header><div class="modal-body">${body}</div>`;modal.querySelector('.close').onclick=closeModal;if(!modal.open)modal.showModal();modal.scrollTop=0;}
 function closeModal(){modal.close();modalReturn?.focus?.();}
 modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal();}});
-function showNote(id){if(save.active||!save.ownedNotes.includes(id))return;noteId=id;view='note';stageMilestones([{kind:'note',target:id,occurred:Math.floor(Date.now()/1000)}]);render();window.scrollTo(0,0);}
+function showNote(id){if(save.active||!save.ownedNotes.includes(id))return;visit('note',id);stageMilestones([{kind:'note',target:id,occurred:Math.floor(Date.now()/1000)}]);render();window.scrollTo(0,0);}
 function noteContent(note) {
  const paragraphs = list => list.map(text=>`<p>${esc(text)}</p>`).join('');
  const intro = `<p class="note-summary"><strong>Главное</strong><br>${esc(note.summary)}</p>` +
@@ -520,11 +561,11 @@ function settingsPage() {
    </section>`);
  document.querySelector('#developer-mode').onchange=e=>{dispatch({type:'settings',developer:e.currentTarget.checked},rev);document.querySelector('#developer-mode')?.focus({preventScroll:true});};
  document.querySelector('#large-text').onchange=e=>{dispatch({type:'settings',large:e.currentTarget.checked},rev);document.querySelector('#large-text')?.focus({preventScroll:true});};
- document.querySelector('#reset-progress').onclick=()=>{resetTarget='';if(save.settings.developer)dispatch({type:'prepareSceneReset'},rev);view='reset';render();window.scrollTo(0,0);};
+ document.querySelector('#reset-progress').onclick=()=>{resetTarget='';if(save.settings.developer)dispatch({type:'prepareSceneReset'},rev);visit('reset');render();window.scrollTo(0,0);};
 }
 function resetPage(){if(!save.settings.developer||!save.sceneCheckpoints.some(c=>c.active.node===resetTarget))resetTarget='';const rev=save.revision;shell(`<section class="settings-page reset-page"><button class="text-button" id="reset-back">← Настройки</button><h1>Сбросить прогресс?</h1>${save.settings.developer?`<label class="reset-target" for="reset-target">Вернуться к началу<select id="reset-target"><option value="">Всей игры</option>${save.sceneCheckpoints.map(c=>`<option value="${esc(c.active.node)}" ${resetTarget===c.active.node?'selected':''}>${esc(c.active.node)} · ${{M:'Марина',A:'Антон',V:'Вера'}[c.active.meeting[0]]}</option>`).join('')}</select></label><p class="quiet">Доступны посещённые сцены.</p>`:''}<p class="reset-description">${resetTarget?`Игра продолжится с начала ${esc(resetTarget)}. Последующие решения будут сброшены.`:'Игра начнётся заново, с создания персонажа.'}</p><div class="reset-slider"><span class="reset-hint">Проведите вправо</span><button class="reset-handle" role="slider" aria-label="Сбросить прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="reset-keyboard">${icon('arrow')}</button></div><span class="sr-only" id="reset-keyboard">Переместите кнопку до конца вправо. С клавиатуры: стрелка вправо до 100 процентов, затем Enter.</span></section>`);
  document.querySelector('#reset-target')?.addEventListener('change',e=>{resetTarget=e.target.value;render();});
- document.querySelector('#reset-back').onclick=()=>{view='settings';render();window.scrollTo(0,0);};
+ document.querySelector('#reset-back').onclick=()=>{visit('settings');render();window.scrollTo(0,0);};
  const track=document.querySelector('.reset-slider'),handle=document.querySelector('.reset-handle');let start=null,value=0,dragged=false;
  const width=()=>Math.max(1,track.clientWidth-handle.offsetWidth-12);
  const update=v=>{value=Math.max(0,Math.min(100,v));handle.style.transform=`translateX(${width()*value/100}px)`;handle.setAttribute('aria-valuenow',String(Math.round(value)));track.classList.toggle('ready',value>=98);};
@@ -540,7 +581,7 @@ function resetPage(){if(!save.settings.developer||!save.sceneCheckpoints.some(c=
 function bind(){const rev=save.revision;
 document.querySelector('[data-issue]')?.addEventListener('click',()=>openFeedback('issue'));
 document.querySelector('[data-survey]')?.addEventListener('click',()=>openFeedback('survey'));
-document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>showHelp(b.dataset.help));document.querySelector('[data-training-intro]')?.addEventListener('click',()=>dispatch({type:'tutorialVisit',page:'training'},rev));document.querySelector('[data-read-note]')?.addEventListener('click',()=>{const id=noteId;view='library';dispatch({type:'read',id},rev);window.scrollTo(0,0);});document.querySelector('[data-tutorial-next]')?.addEventListener('click',()=>{const next=save.tutorial.stage==='library'?'notebook':'home';dispatch({type:'tutorialNext'},rev);goView(next);});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{goView(b.dataset.view);});document.querySelectorAll('[data-settings]').forEach(b=>b.onclick=()=>goView('settings'));document.querySelectorAll('[data-note]').forEach(b=>{b.onclick=()=>showNote(b.dataset.note);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showNote(b.dataset.note);}};});document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>showBuy(b.dataset.buy));document.querySelector('[data-start]')?.addEventListener('click',()=>{dispatch({type:'start'},rev);window.scrollTo(0,0);});document.querySelector('[data-next]')?.addEventListener('click',()=>dispatch({type:'next'},rev));document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{dispatch({type:'choose',id:b.dataset.choice},rev);window.scrollTo(0,0);});document.querySelector('[data-receipt]')?.addEventListener('click',()=>{view='home';dispatch({type:'dismissReceipt'},rev);window.scrollTo(0,0);});document.querySelector('[data-retry]')?.addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify(save));problem='';render();}catch{toast('Сохранение пока недоступно.');}});}
+document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>showHelp(b.dataset.help));document.querySelector('[data-training-intro]')?.addEventListener('click',()=>dispatch({type:'tutorialVisit',page:'training'},rev));document.querySelector('[data-read-note]')?.addEventListener('click',()=>{const id=noteId;visit('library');dispatch({type:'read',id},rev);window.scrollTo(0,0);});document.querySelector('[data-tutorial-next]')?.addEventListener('click',()=>{const next=save.tutorial.stage==='library'?'notebook':'home';dispatch({type:'tutorialNext'},rev);goView(next);});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{goView(b.dataset.view);});document.querySelectorAll('[data-settings]').forEach(b=>b.onclick=()=>goView('settings'));document.querySelectorAll('[data-note]').forEach(b=>{b.onclick=()=>showNote(b.dataset.note);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showNote(b.dataset.note);}};});document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>showBuy(b.dataset.buy));document.querySelector('[data-start]')?.addEventListener('click',()=>{dispatch({type:'start'},rev);window.scrollTo(0,0);});document.querySelector('[data-next]')?.addEventListener('click',()=>dispatch({type:'next'},rev));document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{dispatch({type:'choose',id:b.dataset.choice},rev);window.scrollTo(0,0);});document.querySelector('[data-receipt]')?.addEventListener('click',()=>{view='home';dispatch({type:'dismissReceipt'},rev);window.scrollTo(0,0);});document.querySelector('[data-retry]')?.addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify(save));problem='';render();}catch{toast('Сохранение пока недоступно.');}});}
 function render(){leaveResultNav?.();leaveResultNav=null;document.body.classList.toggle('large',!!save?.settings?.large);if(!save){app.innerHTML=`<main class="onboarding"><h1>Не удалось открыть сохранение</h1><p class="error">${esc(problem)}</p><p class="quiet">Прогресс не сброшен. Проверьте доступ браузера к локальному хранилищу и обновите страницу.</p></main>`;return;}if(!save.profile){onboarding();return;}if(view==='feedback' && feedback){feedbackPage();return;}if(view==='settings'){settingsPage();return;}if(view==='reset'){resetPage();return;}if(view==='notebook'){notebookPage();return;}if(save.active){view='home';session();return;}if(view==='note')notePage();else if(view==='library'||view==='training')catalog(view);else home();}
 window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{const other=load();if(other.revision>save.revision){save=other;closeModal();render();syncReports();toast('Продолжение синхронизировано с другой вкладкой.');}}catch(e){problem=e.message;render();}});
 document.addEventListener('keydown', event => {
@@ -588,5 +629,6 @@ document.addEventListener('pointermove', event => {
   if (hovered && hovered !== focused) hovered.focus({preventScroll:true});
   if (!hovered && focused?.matches('[data-choice]')) focused.blur();
 });
+restorePage();
 render();
 syncReports();

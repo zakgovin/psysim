@@ -9,11 +9,11 @@ export const minPeers = 10;
 // The comparison shows moments the player can recognise from the client's story.
 export const highlights = {
   'M2-06':'О чём вы договорились после субботней подмены?',
-  'M3-05':'Как быть, если на отказ Марины обидятся?',
+  'M3-05':'На что Марина хочет опереться в следующем разговоре?',
   'A2-06':'Как Антону предложить сыну встретиться?',
   'A3-18':'Что ответить Кириллу, если в пятницу нужна машина?',
   'V1-09':'Что делать с письмом в другую редакцию?',
-  'V2-06':'Кто представит материалы Веры на презентации?',
+  'V2-06':'О чём Вера решила поговорить с руководительницей?',
   'V3-04':'Остаться в издательстве или искать другую работу?'
 };
 // Earlier clients can still submit reports and retrieve their original charts.
@@ -93,6 +93,22 @@ export function closing(meeting, s) {
   if (meeting === 'V3') return s.plan;
   return null;
 }
+function decisionTitle(node, choice, state) {
+  if (node === 'V2-06' && ['speak','limited_trial'].includes(choice)) return 'Кто представит примеры Веры на презентации?';
+  if (node !== 'M3-05' || !state) return highlights[node];
+  if (choice === 'repeat') return 'Что происходит, когда Марина ищет слова, которые точно никого не обидят?';
+  if (state.plan === 'consultation_feedback') {
+    if (choice === 'correct') return 'Что изменилось, когда Марина отказалась от репетиции?';
+    if (['ask','wording'].includes(choice) && state.outside_example_named) return 'Как Марина хочет выбрать с Ильёй, куда пойти в выходной?';
+    return 'Как Марина может дать понять, что предложение ей не подходит?';
+  }
+  if (state.plan === 'contact_without_service') return 'Зачем Марина хочет позвонить маме?';
+  if (state.plan === 'general') return 'Что Марина хочет выяснить, прежде чем дать ответ?';
+  if (state.m2_plan === 'home') return 'Что Марина хочет сказать Илье, пока он готовит?';
+  if (state.m2_plan === 'none') return 'Как вернуться к уже обещанной подмене?';
+  if (state.m2_plan === 'work') return 'Что Марине важно обсудить с начальником до согласия на подмену?';
+  return highlights[node];
+}
 function decisionMemory(node, choice, state, decisions) {
   if (node === 'M3-05' && state) {
     const reply = choice.dialogue.findLast(line => line.speaker === 'Марина' && matches(line.when, state));
@@ -121,7 +137,7 @@ export function cardsFor(save, story) {
     for (const d of decisions) {
       if (!Object.hasOwn(titles,d.node)) continue;
       const choice = story.nodes.find(n => n.id === d.node)?.choices.find(c => c.id === d.choice);
-      if (choice) rows.push({meeting,version,node:d.node,choice:d.choice,title:titles[d.node],label:decisionMemory(d.node,choice,save.history?.[meeting],decisions)});
+      if (choice) rows.push({meeting,version,node:d.node,choice:d.choice,title:decisionTitle(d.node,d.choice,save.history?.[meeting]) ?? titles[d.node],label:decisionMemory(d.node,choice,save.history?.[meeting],decisions)});
     }
     const ending = packet?.ending ?? closing(meeting,save.history[meeting]);
     if (endings[meeting]?.[ending]) rows.push({meeting,version,node:meeting+'-ending',choice:ending,title:'Развязка',label:endings[meeting][ending],ending:true});

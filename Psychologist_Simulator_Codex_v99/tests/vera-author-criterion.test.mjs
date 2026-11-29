@@ -21,6 +21,9 @@ for (const [title, picks, source, achieved] of variants) test(title, () => {
   const ending = said.filter(l => l.source === 'V3-07').map(l => l.text).join(' ');
   assert.equal(ending.includes('сказать не могу'), !source);
   assert.equal(ending.includes('оставалось время на авторов'), Boolean(source));
+  const response=lines.filter(l=>l.source==='V3-07/next').map(l=>l.text).join(' ');
+  if (source) assert.match(response,/важно, чтобы оставалось время на авторов/);
+  else assert.match(response,/подходит ли вам сама работа.*открытый вопрос/);
   const vera = clientOutcomes(save).find(o => o.meeting === 'V3');
   assert.equal(vera.detail.includes('Вы пока не обсудили'), !source);
   if (source?.startsWith('V2')) assert.match(vera.detail,/осталось время на работу с авторами/);

@@ -325,3 +325,12 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
   .decision-bar,.stats-legend i{outline:1px solid CanvasText}
   .legend-match,.decision-bar>span{forced-color-adjust:none;background:Highlight}
 }
+
+/* Keep a view of the client's face even with enlarged type and long replies. */
+@media (orientation:portrait) and (max-width:760px) {
+  .novel.session .vn-bottom {
+    max-height:calc(60dvh - 90px - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+  }
+}

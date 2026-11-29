@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DATA, apply, choices, fresh, migrate} from '../dist/engine.js';
 
-const [fixture] = JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
-function start(meeting, history = {}) {
+const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
+const [fixture] = fixtures;
+function start(meeting, history = {}, courses = []) {
   const game = apply(fresh(),{type:'setup',name:'Тест',gender:'female'});
   game.tutorial.stage = 'done';
   game.completed = DATA.order.slice(0, DATA.order.indexOf(meeting));
   game.history = Object.fromEntries(game.completed.map((id,index) => [id,history[id] ?? fixture.stages[index].state]));
+  game.courses = courses;
   return apply(game,{type:'start'});
 }
 function walk(game, decisions = {}, until) {
@@ -30,8 +32,18 @@ function notebookHas(game, source) {
 // The answer about Olga is heard only when the player actually gives it.
 const endA1 = walk(start('A1'), {'A1-01':'defer','A1-04':'meaning','A1-08':'separate','A1-09':'none'}, 'A1-12');
 assert.match(choices(endA1).find(c => c.id === 'leave').label,/звонок Ольге/);
-const answered = runFrom(endA1,'leave').history.A1;
-const deferred = runFrom(endA1,'defer_call').history.A1;
+const answeredGame=runFrom(endA1,'leave'),deferredGame=runFrom(endA1,'defer_call');
+const answered=answeredGame.history.A1,deferred=deferredGame.history.A1;
+assert.match(answeredGame.notebook.find(n=>n.source==='A1-12/leave').text,/связываться с Ольгой не будет/);
+assert.equal(notebookHas(deferredGame,'A1-12/leave'),false);
+assert.match(deferredGame.notebook.find(n=>n.source==='A1-12/defer_call').text,/оставили до следующей/);
+const oldNotebook=structuredClone(answeredGame);
+const oldEntry=oldNotebook.notebook.find(n=>n.source==='A1-12/leave');
+oldEntry.source='A1-12';
+oldEntry.text='Вопрос Антона о контакте психолога с Ольгой остался открытым.';
+const restored=migrate(oldNotebook);
+assert.equal(restored.notebook.filter(n=>n.source==='A1-12/leave').length,1);
+assert.deepEqual(migrate(restored).notebook,restored.notebook);
 assert.equal(answered.boundary,'clear');
 assert.equal(deferred.boundary,'deferred');
 const answeredA2 = start('A2',{A1:answered});
@@ -40,6 +52,17 @@ const asksAboutOlga = game => game.active.queue.some(line => line.when?.a1_bound
 assert.equal(asksAboutOlga(answeredA2),false);
 assert.equal(asksAboutOlga(deferredA2),true);
 const atGate = walk(deferredA2,{},'A2-01B');
+const questionPostponed=runFrom(atGate,'later').history.A2;
+const concertStart=start('A3',{A1:deferred,A2:questionPostponed});
+const lateQuestion=walk(concertStart,{'A3-11B':'defer'},'A3-21');
+assert.ok(choices(lateQuestion).some(c=>c.id==='invitation'));
+const reply=apply(lateQuestion,{type:'choose',id:'invitation'});
+assert.match(reply.active.queue[0].text,/Я не буду ей звонить/);
+const concertEnd=walk(reply);
+assert.equal(concertEnd.history.A3.boundary_clear,true);
+assert.ok(notebookHas(concertEnd,'A3-21/invitation'));
+const earlierAnswer=walk(concertStart,{'A3-11B':'clarify'},'A3-21');
+assert.ok(!choices(earlierAnswer).some(c=>c.id==='invitation'));
 const oldAtGate = structuredClone(atGate);
 delete oldAtGate.choiceRevision;
 for (const item of [oldAtGate,...oldAtGate.sceneCheckpoints]) item.history.A1.closing = 'leave';
@@ -80,6 +103,21 @@ for (const [id,task] of [['no_task','none'],['optional','observe']]) {
   assert.equal(start('M2',end.history).active.state.m1_task,task);
 }
 const vera = walk(start('V3'),{},'V3-04');
+// The same scaling exercise either refines the list from V2 or starts a first question.
+for (const [seed,hasList] of [[1,false],[47,true]]) {
+  const {stages} = fixtures.find(campaign => campaign.seed === seed);
+  const history = Object.fromEntries(stages.slice(0,8).map(stage => [stage.meeting,stage.state]));
+  const meeting = start('V3',history,stages.flatMap(stage => stage.purchases));
+  const exercise = walk(meeting,stages[8].picks,'V3-03S');
+  const step = apply(exercise,{type:'choose',id:'step'});
+  const dialogue = step.active.queue.map(line => line.text).join(' ');
+  assert.match(dialogue,hasList ? /страницу со списком/ : /записывает первый вопрос/);
+  assert.doesNotMatch(dialogue,hasList ? /записывает первый вопрос/ : /страницу со списком/);
+  const end = walk(step,stages[8].picks);
+  const notes = end.notebook.filter(note => note.source === 'V3-03S/step');
+  assert.equal(notes.length,1);
+  assert.match(notes[0].text,hasList ? /уточнила записанный вопрос/ : /записала вопрос/);
+}
 for (const [id,expected] of [['leave',true],['consider_leaving',false]]) {
   let selected = apply(vera,{type:'choose',id});
   while (selected.active.node === 'V3-04') selected = apply(selected,{type:'next'});

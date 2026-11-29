@@ -28,7 +28,13 @@ for(const [node,title] of Object.entries(highlights)){
     const record={completed:[meeting],history:save.history,
       comparison:{meetings:{[meeting]:{...save.comparison.meetings[meeting],decisions:[{node,choice:choice.id}]}}}};
     const card=cardsFor(record,DATA).find(c=>c.node===node);
-    assert.equal(card.title,title);
+    if (node==='M3-05') {
+      assert.equal(card.title, choice.id==='repeat'
+        ? 'Что происходит, когда Марина ищет слова, которые точно никого не обидят?'
+        : 'Что Марина хочет выяснить, прежде чем дать ответ?');
+    } else if (node==='V2-06' && ['speak','limited_trial'].includes(choice.id)) {
+      assert.equal(card.title,'Кто представит примеры Веры на презентации?');
+    } else assert.equal(card.title,title);
     assert.notEqual(card.label,choice.label,node+'/'+choice.id);
   }
 }
