@@ -265,7 +265,11 @@ function unlockMeeting(count) {
  const person={M:'Мариной',A:'Антоном',V:'Верой'}[id[0]];
  return 'После '+['первой','второй','третьей'][Number(id[1])-1]+' встречи с '+person;
 }
-function catalog(type){const books=type==='library',items=books?DATA.library:DATA.courses;
+function catalog(type){
+ const books=type==='library';
+ const items=books
+   ? [...DATA.library.filter(note=>note.price===0), ...DATA.library.filter(note=>note.price!==0)]
+   : DATA.courses;
  function card(n){const owned=(books?save.ownedNotes:save.courses).includes(n.id),available=save.completed.length>=n.unlock_after_sessions,readable=books&&owned;
  return `<article class="catalog-item ${available?'':'locked'} ${readable?'note-card':''}" ${readable?`data-note="${n.id}" role="button" tabindex="0" aria-label="${esc(n.title)}"`:''}><div>${books?(save.reading[n.id]?.read?'<span class="tag">Прочитано</span>':''):(owned?'<span class="tag">Обучение завершено</span>':'')}<h3>${books ? esc(n.title) : courseTitle(n)}</h3><p>${esc(!books && owned ? courseExamples[n.id] : n.application)}</p></div>${owned?(books?'':'<span class="status">Приём доступен</span>'):available?`<button class="secondary" data-buy="${n.id}" ${save.balance<n.price?'disabled':''}>${books?'Открыть':'Пройти'} · ${money(n.price)}</button>${save.balance<n.price?`<span class="quiet">Не хватает ${money(n.price-save.balance)}</span>`:''}`:`<span class="status">${unlockMeeting(n.unlock_after_sessions)}</span>`}</article>`;}
  const intro=books&&save.tutorial.stage==='library'?`<div class="paper tutorial-note"><p>${helpText.library}</p><button class="primary" data-tutorial-next>Заглянуть в Блокнот</button></div>`:!books&&!save.tutorial.trainingVisited?`<div class="paper tutorial-note"><p>${helpText.training}</p><button class="primary" data-training-intro>Понятно</button></div>`:'';
