@@ -1,0 +1,74 @@
+56 targeted A1 paths: context before references, six practice branches, four tasks, notebook, payment, source numbering and ending passed.
+✔ tests/a1-context.test.mjs (4938.6761ms)
+Real prior-version save: uninterrupted continuation, A1 restart with/without checkpoints, profile/M1/payment preserved.
+✔ tests/a1-legacy.test.mjs (1306.574863ms)
+A3 concert: four histories, six courses used twice, untrained routes, repair, outcomes, prior saves and developer reset passed.
+✔ tests/a3-concert.test.mjs (2413.864696ms)
+A3: four prior plans, paid branches, neutral and outstanding questions, legacy queues and visual continuity passed.
+✔ tests/a3-continuity.test.mjs (3379.809171ms)
+Verified multiple earned cards, skill frequency, missing histories, link previews, native sharing, cancellation and fallback.
+✔ tests/achievements.test.mjs (4357.386274ms)
+Anton honours the promised order, addresses his endorsement before discussing a joint meeting, and preserves the live agreements.
+✔ tests/anton-promised-opening.test.mjs (2949.589695ms)
+Anton poses, phone continuity, exit, reload and text-only saved queue migration passed.
+All three A1-04 entries and saved/checkpoint phone continuity passed.
+✔ tests/anton.test.mjs (102.070299ms)
+Phone poses, branches, departure, reload, asset paths and meeting isolation passed.
+✔ tests/characters.test.mjs (114.359285ms)
+Intent, notebook, migrated checkpoints and carried agreements verified for all three clients.
+✔ tests/choice-intent.test.mjs (309.517161ms)
+Closing feedback distinguishes unaddressed concerns, partial repairs and a named direction.
+✔ tests/closing-feedback.test.mjs (590.727608ms)
+Verified all nine packets, story decisions and endings, old saves, sample denominators, retries, late exclusions and offline reset.
+✔ tests/comparison.test.mjs (3120.790534ms)
+Earlier demands, later repairs, deferred topics, declined rehearsal and final agreement labels verified.
+✔ tests/consultation-followups.test.mjs (1483.228439ms)
+Developer setting, independent text size, stable conditional/branch references, reload and reset passed.
+✔ tests/developer.test.mjs (496.563793ms)
+{
+  campaigns: 60,
+  meetings: 540,
+  screenTransitions: 49901,
+  referenceParity: true,
+  notebookParity: true,
+  reloadSnapshots: true,
+  purchaseGuards: true,
+  finalOnlyOutcome: true,
+  noReplay: true
+}
+✔ tests/engine.test.mjs (200002.459922ms)
+M2: all affordable course combinations, conditional choices, unique follow-ups, notebook, objections, repairs and legacy choice screens passed.
+✔ tests/m2-courses.test.mjs (6850.094463ms)
+M3: three M2 agreements, basic and trained paths, rehearsal, pressure, notebook, legacy save and phone continuity passed.
+✔ tests/m3-continuity.test.mjs (749.068366ms)
+All nine openings and legacy queues checked in 60 campaign histories, including both routes after Marina’s postponed question.
+✔ tests/meeting-openings.test.mjs (1718.529468ms)
+Client outcomes, optional practice, Vera’s agreement, notebook, course follow-up and all self-checks passed.
+✔ tests/playtest-revisions.test.mjs (181.86625ms)
+Verified scene context, survey branches, first substantive choice, SQL reports, deduplication, offline batching and exclusion.
+✔ tests/playtest.test.mjs (202.415223ms)
+Reset during session, full clear, revision, reload and restart passed.
+✔ tests/reset.test.mjs (100.47167ms)
+Scene reset: exact state, legacy replay, purchases, notebook, history, reload and guards passed.
+✔ tests/scene-reset.test.mjs (186.308659ms)
+Tutorial order, appointment notes, old-save migration and idempotence passed.
+✔ tests/tutorial.test.mjs (131.916886ms)
+V2 to V3: all three plans, rejected and accepted methods, legacy queues, portraits and notebook passed.
+✔ tests/v2-continuity.test.mjs (627.91699ms)
+✔ tests/v3-continuity.test.mjs (545.720016ms)
+Vera receives one acknowledgment of her last statement, including overlapping concerns.
+✔ tests/vera-reflections.test.mjs (97.4775ms)
+With three unresolved objections a second repair only withdraws the selected advice.
+✔ tests/vera-repairs.test.mjs (340.399991ms)
+Vera assets, line cues, saved queues, choice context, full first meeting, departure and phone isolation passed.
+✔ tests/vera.test.mjs (517.603671ms)
+Saved M1 wording updates without changing progress; other meetings and source save untouched.
+✔ tests/wording.test.mjs (146.916267ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208151.694354

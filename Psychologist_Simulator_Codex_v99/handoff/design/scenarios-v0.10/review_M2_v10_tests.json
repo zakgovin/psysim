@@ -1,0 +1,495 @@
+{
+  "targeted": [
+    {
+      "course": "values",
+      "history": 0,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 0,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 0,
+      "application": "priority",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 0,
+      "application": "priority",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 0,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "values",
+      "history": 0,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "priority",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "priority",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "values",
+      "history": 1,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "priority",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "priority",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "values",
+      "history": 2,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "conditions",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "conditions",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "exceptions",
+      "history": 0,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "conditions",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "conditions",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "exceptions",
+      "history": 1,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "conditions",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "conditions",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "exceptions",
+      "history": 2,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "first",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "first",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "scaling",
+      "history": 0,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "first",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "first",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "scaling",
+      "history": 1,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "apply",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "apply",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "first",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "first",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "direct",
+      "review": "check",
+      "bonus": null,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "course": "scaling",
+      "history": 2,
+      "application": "direct",
+      "review": "continue",
+      "bonus": null,
+      "unresolved": true,
+      "repaired": false
+    }
+  ],
+  "random_histories": 1200,
+  "nodes": 26,
+  "choices": 50,
+  "targeted_cases": 54,
+  "status": "passed"
+}

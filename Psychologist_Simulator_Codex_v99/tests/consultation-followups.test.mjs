@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DATA, apply, currentScreen, fresh} from '../dist/engine.js';
+import {cardsFor} from '../dist/comparison.js';
+
+const [fixture]=JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
+function session(meeting, picks, history={}, courses=[]) {
+  let game=apply(fresh(),{type:'setup',name:'Тест',gender:'female'});
+  game.tutorial.stage='done';
+  game.completed=DATA.order.slice(0,DATA.order.indexOf(meeting));
+  game.history=Object.fromEntries(game.completed.map((id,i)=>[id,history[id]??fixture.stages[i].state]));
+  game.balance=1000*game.completed.length;
+  for (const id of courses) game=apply(game,{type:'buy',id});
+  game=apply(game,{type:'start'});
+  const lines={}, offered={}, selected=new Set();
+  while(game.active){
+    const a=game.active;
+    if(a.phase==='choice'){
+      offered[a.node]=a.options;
+      const id=picks[a.node]??a.options[0];
+      assert.ok(a.options.includes(id),a.node+'/'+id);
+      if(picks[a.node])selected.add(a.node);
+      game=apply(game,{type:'choose',id});
+    } else {
+      (lines[a.node]??=[]).push(currentScreen(game).text);
+      game=apply(game,{type:'next'});
+    }
+  }
+  assert.deepEqual([...selected].sort(),Object.keys(picks).sort());
+  return {game,lines,offered,state:game.history[meeting]};
+}
+
+// Releasing a demand in session one removes the callback. If it was left in place,
+// session two offers its own repair, which survives into the final consultation.
+const early=session('A1',{'A1-04':'respect','A1-07':'own','A1-08':'retract_demand'});
+const retained=session('A1',{'A1-04':'respect','A1-07':'own','A1-08':'mutual'});
+const second=session('A2',{'A2-02':'retract_demand'},{A1:retained.state});
+assert.equal(early.state.endorsed_demand,false);
+assert.ok(!session('A2',{},{A1:early.state}).offered['A2-02'].includes('retract_demand'));
+assert.ok(second.state.pressure_reconsidered);
+const clean=session('A3',{},{A1:retained.state,A2:second.state});
+assert.equal(clean.state.a2_pressure_reconsidered,true);
+const scale=session('V1',{'V1-05':'scale','V1-06S':'target','V1-07':'drop_target'},{},['scaling']);
+assert.equal(scale.state.metric_pressure,false);
+assert.ok(!session('V2',{},{V1:scale.state}).lines['V2-01']?.some(l=>l.includes('восемь из десяти')));
+
+const firstVera=session('V1',{'V1-04':'experience','V1-05':'schedule','V1-07':'discipline','V1-08':'deadline','V1-09':'questions','V1-10':'keep','V1-12':'clarify'});
+const waiting=session('V2',{'V2-01':'move','V2-06':'none'},{V1:firstVera.state});
+assert.ok(!waiting.lines['V2-06A']&&!waiting.lines['V2-06B']);
+assert.equal(waiting.state.pending_topic,'explanations');
+const last=session('V3',{'V3-00R':'clarify','V3-05':'habit','V3-06':'drop_sending'},{V1:firstVera.state,V2:waiting.state});
+assert.ok(last.lines['V3-00R'].some(t=>t.includes('отговорки')));
+assert.ok(!last.lines['V3-00R'].some(t=>/отправлять|отправленного/.test(t)));
+assert.equal(last.state.discipline_proposed,false);
+assert.ok(!last.lines['V3-07'].some(t=>t.includes('доводить дела до конца')));
+const week=session('V1',{'V1-09':'sample'});
+assert.match(cardsFor(week.game,DATA).find(c=>c.node==='V1-09').label,/отказ редакции/);
+// A course may open a rehearsal. The client's answer determines whether it can begin.
+const episodeRoute={'M3-01':'relieve','M3-01R':'keep','M3-02':'episodes','M3-T-episodes':'apply','M3-U-episodes':'listen'};
+const declined=session('M3',episodeRoute,{},['episodes']);
+assert.deepEqual(new Set(declined.offered['M3-U-episodes']),new Set(['reflect','listen']));
+assert.equal(declined.state.episode_rehearsed,false);
+const rehearsalNotes=DATA.nodes.find(n=>n.id==='M3-R-episodes').conditional_notebook.map(n=>n.text);
+assert.ok(declined.game.notebook.every(n=>!rehearsalNotes.includes(n.text)));
+const willingRoute={...episodeRoute,'M3-01':'continue','M3-01R':'ask','M3-U-episodes':'rehearse'};
+const willing=session('M3',willingRoute,{},['episodes']);
+assert.ok(willing.state.episode_rehearsed);
+assert.ok(willing.game.notebook.some(n=>rehearsalNotes.includes(n.text)));
+const noExercise=session('M3',{...willingRoute,'M3-U-episodes':'reflect'},{},['episodes']);
+assert.equal(noExercise.state.episode_rehearsed,false);
+assert.ok(noExercise.game.notebook.every(n=>!rehearsalNotes.includes(n.text)));
+
+// Each unresolved topic gets one specific response even if other difficulties coexist.
+const topics={number:/восьми/,sending:/отправленного отклика/,explanations:/отговоркой/,
+  emotion:/назвать ваше чувство/,comparison:/правкой текста/,pressure:/поторопил/,values:/вопрос о должности/,exception:/другой редакции/};
+for(const [topic,expected] of Object.entries(topics)){
+  const v2={...waiting.state,expectation_open:true,pending_topic:topic,strain:true,course_unresolved:true,method_problem:'values'};
+  const route=session('V3',{'V3-00R':'clarify'},{V2:v2});
+  const exchange=route.lines['V3-00R'];
+  assert.equal(exchange.length,3,topic);
+  assert.match(exchange[1],expected,topic);
+}
+console.log('Earlier demands, later repairs, deferred topics, declined rehearsal and final agreement labels verified.');
+
+for (const [meeting, choices] of [
+  ['M1', {'M1-01':'outline'}],
+  ['M1', {'M1-01':'expectation'}],
+  ['A1', {'A1-00I':'time'}],
+  ['A1', {'A1-00I':'conditions'}],
+  ['V1', {}]
+]) {
+  const dialogue = Object.values(session(meeting, choices).lines).flat();
+  const disclosures = dialogue.filter(text => text.includes('экстренную помощь'));
+  assert.equal(disclosures.length,1,meeting);
+  assert.match(disclosures[0],/вашей жизни или жизни другого человека/);
+  assert.match(disclosures[0],/обсудим это с вами/);
+  assert.ok(dialogue.some(text => text.includes('закон требует передать сведения')),meeting);
+}
+
+const deadlineCases = [
+  {pick:{'V1-08':'agree','V1-09':'questions','V1-10':'adapt'}, admission:null},
+  {pick:{'V1-08':'deadline','V1-09':'none','V1-10':'adapt'}, admission:'V1-09'},
+  {pick:{'V1-08':'deadline','V1-09':'questions','V1-10':'adapt'}, admission:'V1-10'},
+  {pick:{'V1-08':'deadline','V1-09':'questions','V1-10':'keep','V1-12':'clarify'}, admission:'V1-12'},
+  {pick:{'V1-08':'deadline','V1-09':'questions','V1-10':'keep','V1-12':'defer'}, admission:null}
+];
+for (const {pick,admission} of deadlineCases) {
+  const v1 = session('V1',pick);
+  const admittedAt = ['V1-09','V1-10','V1-12'].filter(node => (v1.lines[node] ?? []).some(
+    text => /Я зря \{\{предложил|Срок в неделю \{\{предложил|Я \{\{поторопился\|поторопилась\}\} со сроком/.test(text)));
+  assert.deepEqual(admittedAt,admission ? [admission] : []);
+  assert.equal(v1.state.goal_imposed,pick['V1-12']==='defer');
+  if (pick['V1-09']==='none') assert.ok(v1.game.notebook.some(note=>note.source==='V1-09/none' && note.text.includes('отправлять отклик не нужно')));
+  const v2 = session('V2',{}, {V1:v1.state});
+  assert.equal(v2.state.pending_topic==='sending',pick['V1-12']==='defer');
+}
+
+for (const example of ['check','scope']) {
+  const v1 = session('V1',{'V1-05':'requirements','V1-06Q':example,'V1-07':'boundary'});
+  assert.equal(v1.state.formulation_checked,true);
+  assert.ok(v1.lines['V1-07'].some(text=>text.includes('с разными интонациями')));
+}
+const paused = session('V2',{'V2-04':'episodes','V2-04E':'difference','V2-06':'none','V2-07':'readiness'}, {}, ['episodes']);
+assert.equal(paused.state.comparison_applied,true);
+assert.equal(paused.state.plan,'none');
+assert.ok(!paused.lines['V2-06A'] && !paused.lines['V2-06B']);
+assert.ok(paused.lines['V2-06'].some(text=>text.includes('пока не решила')));
+assert.ok(paused.lines['V2-07'].some(text=>text.includes('отложить разговор')));
+assert.ok(!paused.lines['V2-07'].some(text=>text.includes('этой пробы')));

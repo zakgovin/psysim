@@ -1,0 +1,431 @@
+{
+  "targeted_paths": 60,
+  "paths": [
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "convince",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "ambivalence",
+      "application": "convince",
+      "bonus": null,
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "check",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "check",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "check",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "check",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "interpret",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "observation",
+      "application": "interpret",
+      "bonus": null,
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "target",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "ordinary",
+      "method": "scaling",
+      "application": "target",
+      "bonus": null,
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "both",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "priorities",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "convince",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "ambivalence",
+      "application": "convince",
+      "bonus": null,
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "check",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "check",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "check",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "check",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "cue",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "interpret",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "observation",
+      "application": "interpret",
+      "bonus": null,
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "step",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "prepare",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "prepare",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "leave",
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "fallback",
+      "bonus": "leave",
+      "review": "continue"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "target",
+      "bonus": null,
+      "review": "clarify"
+    },
+    {
+      "history": "unresolved_ethics",
+      "method": "scaling",
+      "application": "target",
+      "bonus": null,
+      "review": "continue"
+    }
+  ],
+  "random_actual_history_routes": 1000,
+  "covered_A2_nodes": 34,
+  "covered_A2_choices": 60,
+  "ownership_no_bonus": true,
+  "baseline_success": true,
+  "scope": "A2 only; actual A1 histories and all three methods. Not exhaustive state enumeration."
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">
+ <defs>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#514b43"/><stop offset=".52" stop-color="#393731"/><stop offset="1" stop-color="#282a27"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+ </defs>
+ <g transform="translate(0 2) scale(1 .4)">
+ <path d="M13 65 65 17Q68 14 72 17L91 33Q94 36 90 40L39 84Q36 87 32 84L12 70Z" fill="#514135" opacity=".3" filter="url(#shadow)"/>
+ <path d="M9 60 64 11Q68 8 72 11L91 27Q95 30 91 35L37 82Q34 85 30 82L10 66Q7 63 9 60Z" fill="#443c33" stroke="#6e5b49" stroke-width="1.4"/>
+ <path d="M10 59 64 10Q68 7 72 10L91 26Q94 29 90 33L36 79Q33 82 29 79L10 64Q7 61 10 59Z" fill="#322f2a" stroke="#8a735c" stroke-width="1.1"/>
+ <path d="m17 58 49-44 21 17-50 43Z" fill="url(#glass)" stroke="#675d4f" stroke-width=".9"/>
+ <path d="m20 57 46-40 6 5-46 40Z" fill="#c4b196" opacity=".15"/>
+ <path d="m70 13 7 6" stroke="#b7a38b" stroke-width="1" opacity=".65"/>
+ <ellipse cx="24" cy="70" rx="3" ry="2" transform="rotate(39 24 70)" fill="none" stroke="#736451" stroke-width=".9"/>
+ </g>
+</svg>

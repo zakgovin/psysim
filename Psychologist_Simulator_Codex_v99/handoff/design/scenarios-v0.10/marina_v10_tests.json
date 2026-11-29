@@ -1,0 +1,379 @@
+{
+  "method_paths": [
+    {
+      "method": "M2-values",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-values",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-values",
+      "application": "priority",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-values",
+      "application": "priority",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-values",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M2-values",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "conditions",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "conditions",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M2-exceptions",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    },
+    {
+      "method": "M2-scaling",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-scaling",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-scaling",
+      "application": "first",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-scaling",
+      "application": "first",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M2-scaling",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M2-scaling",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    },
+    {
+      "method": "M3-episodes",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-episodes",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-episodes",
+      "application": "point",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-episodes",
+      "application": "point",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-episodes",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M3-episodes",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "relationship",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "relationship",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M3-ambivalence",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    },
+    {
+      "method": "M3-observation",
+      "application": "apply",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-observation",
+      "application": "apply",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-observation",
+      "application": "compare",
+      "review": "check",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-observation",
+      "application": "compare",
+      "review": "continue",
+      "unresolved": false,
+      "repaired": false,
+      "unique": true
+    },
+    {
+      "method": "M3-observation",
+      "application": "direct",
+      "review": "check",
+      "unresolved": false,
+      "repaired": true,
+      "unique": false
+    },
+    {
+      "method": "M3-observation",
+      "application": "direct",
+      "review": "continue",
+      "unresolved": true,
+      "repaired": false,
+      "unique": false
+    }
+  ],
+  "pressure_paths": [
+    [
+      "work",
+      "pause",
+      "keep",
+      true
+    ],
+    [
+      "work",
+      "pause",
+      "open",
+      false
+    ],
+    [
+      "work",
+      "phrase",
+      "keep",
+      true
+    ],
+    [
+      "work",
+      "phrase",
+      "open",
+      false
+    ],
+    [
+      "home",
+      "pause",
+      "keep",
+      true
+    ],
+    [
+      "home",
+      "pause",
+      "open",
+      false
+    ],
+    [
+      "home",
+      "phrase",
+      "keep",
+      true
+    ],
+    [
+      "home",
+      "phrase",
+      "open",
+      false
+    ],
+    [
+      "none",
+      "pause",
+      "keep",
+      true
+    ],
+    [
+      "none",
+      "pause",
+      "open",
+      false
+    ],
+    [
+      "none",
+      "phrase",
+      "keep",
+      true
+    ],
+    [
+      "none",
+      "phrase",
+      "open",
+      false
+    ]
+  ],
+  "sampled_histories": 1600,
+  "baseline_successes": 52,
+  "max_M3_06_screens": 3,
+  "new_nodes_seen": [
+    "M1-01C",
+    "M2-R-exceptions",
+    "M2-R-scaling",
+    "M2-R-values",
+    "M3-05P",
+    "M3-R-ambivalence",
+    "M3-R-episodes",
+    "M3-R-observation"
+  ]
+}

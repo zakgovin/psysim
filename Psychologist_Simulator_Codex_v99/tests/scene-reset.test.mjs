@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {apply,fresh,validSave,DATA} from '../dist/engine.js';
+let s=apply(fresh(),{type:'setup',name:'Тест',gender:'female'});
+s.tutorial.stage='done';s=apply(s,{type:'settings',developer:true});s=apply(s,{type:'start'});
+const advance=x=>apply(x,x.active.phase==='choice'?{type:'choose',id:x.active.options[0]}:{type:'next'});
+let target;
+while(s.active){if(s.active.node==='M1-05'&&!target)target=structuredClone(s);s=advance(s);}
+assert.ok(target);
+const old=structuredClone(target);delete old.sceneCheckpoints;
+const recovered=apply(old,{type:'prepareSceneReset'});
+assert.deepEqual(recovered.active,old.active);
+assert.ok(recovered.sceneCheckpoints.length>1);
+const restoredOld=apply(recovered,{type:'resetScene',node:'M1-05'});
+assert.deepEqual(restoredOld.active,target.active);
+assert.deepEqual(restoredOld.notebook,target.notebook);
+s=apply(s,{type:'dismissReceipt'});
+const item=DATA.library.find(x=>x.price>0&&x.price<=s.balance&&x.unlock_after_sessions<=1);
+assert.ok(item);s=apply(s,{type:'buy',id:item.id});s=apply(s,{type:'read',id:item.id});
+s=apply(s,{type:'settings',large:true});s=apply(s,{type:'start'});
+const before=structuredClone(s);
+const r=apply(JSON.parse(JSON.stringify(s)),{type:'resetScene',node:'M1-05'});
+for(const key of ['active','history','completed','balance','courses','ownedNotes','reading','notebook'])assert.deepEqual(r[key],target[key],key);
+assert.equal(r.settings.large,true);assert.equal(r.settings.developer,true);assert.equal(r.revision,s.revision+1);assert.equal(r.receipt,null);assert.ok(validSave(r));
+assert.equal(r.sceneCheckpoints.at(-1).active.node,'M1-05');assert.deepEqual(s,before);
+assert.throws(()=>apply(r,{type:'resetScene',node:'A1-01'}));
+assert.throws(()=>apply(apply(r,{type:'settings',developer:false}),{type:'resetScene',node:'M1-05'}));
+assert.deepEqual(apply(r,{type:'reset'}).sceneCheckpoints,[]);
+console.log('Scene reset: exact state, legacy replay, purchases, notebook, history, reload and guards passed.');

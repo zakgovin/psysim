@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+
+# Browser modules staged next to the Worker static assets by npm run build.
+/dist/client/*.js
+/dist/client/*.css
+/dist/client/*.html
+/dist/server/

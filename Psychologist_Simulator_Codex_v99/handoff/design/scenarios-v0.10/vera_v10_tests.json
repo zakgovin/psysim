@@ -1,0 +1,260 @@
+{
+  "targeted": [
+    {
+      "method": "V2-episodes",
+      "application": "difference",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-episodes",
+      "application": "difference",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-episodes",
+      "application": "moment",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-episodes",
+      "application": "moment",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-episodes",
+      "application": "same",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V2-episodes",
+      "application": "same",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "method": "V2-values",
+      "application": "content",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-values",
+      "application": "content",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-values",
+      "application": "unknown",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-values",
+      "application": "unknown",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-values",
+      "application": "title",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V2-values",
+      "application": "title",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "protect",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "protect",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "pause",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "pause",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "push",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V2-ambivalence",
+      "application": "push",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "method": "V3-scaling",
+      "application": "step",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-scaling",
+      "application": "step",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-scaling",
+      "application": "condition",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-scaling",
+      "application": "condition",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-scaling",
+      "application": "target",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V3-scaling",
+      "application": "target",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "transfer",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "transfer",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "limit",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "limit",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "repeat",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V3-exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "method": "V3-observation",
+      "application": "compare",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-observation",
+      "application": "compare",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-observation",
+      "application": "check",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-observation",
+      "application": "check",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "method": "V3-observation",
+      "application": "name",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "method": "V3-observation",
+      "application": "name",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    }
+  ],
+  "baseline_routes": 1200,
+  "all_skills_routes": 1200,
+  "baseline_successes": 196,
+  "V2_tail_max_screens": 4
+}

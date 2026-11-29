@@ -1,0 +1,208 @@
+{
+  "runs": [
+    {
+      "id": "q01",
+      "meetings": 9,
+      "choices": 112,
+      "lines": 751,
+      "total": 2,
+      "clientOutcomes": [
+        1,
+        1,
+        0
+      ],
+      "bought": [
+        "L08",
+        "values",
+        "scaling",
+        "observation"
+      ],
+      "unlocked": 4
+    },
+    {
+      "id": "q02",
+      "meetings": 9,
+      "choices": 123,
+      "lines": 747,
+      "total": 0,
+      "clientOutcomes": [
+        0,
+        0,
+        0
+      ],
+      "bought": [
+        "exceptions",
+        "ambivalence",
+        "episodes"
+      ],
+      "unlocked": 3
+    },
+    {
+      "id": "q03",
+      "meetings": 9,
+      "choices": 119,
+      "lines": 750,
+      "total": 1,
+      "clientOutcomes": [
+        0,
+        1,
+        0
+      ],
+      "bought": [
+        "L08",
+        "scaling",
+        "exceptions",
+        "episodes"
+      ],
+      "unlocked": 5
+    },
+    {
+      "id": "q04",
+      "meetings": 9,
+      "choices": 118,
+      "lines": 758,
+      "total": 2,
+      "clientOutcomes": [
+        1,
+        1,
+        0
+      ],
+      "bought": [
+        "observation",
+        "ambivalence",
+        "values"
+      ],
+      "unlocked": 3
+    },
+    {
+      "id": "q05",
+      "meetings": 9,
+      "choices": 125,
+      "lines": 751,
+      "total": 0,
+      "clientOutcomes": [
+        0,
+        0,
+        0
+      ],
+      "bought": [
+        "L07",
+        "scaling",
+        "values",
+        "observation",
+        "ambivalence"
+      ],
+      "unlocked": 3
+    },
+    {
+      "id": "q06",
+      "meetings": 9,
+      "choices": 119,
+      "lines": 743,
+      "total": 3,
+      "clientOutcomes": [
+        1,
+        1,
+        1
+      ],
+      "bought": [
+        "L02",
+        "episodes",
+        "L05",
+        "exceptions",
+        "values",
+        "observation"
+      ],
+      "unlocked": 6
+    },
+    {
+      "id": "q07",
+      "meetings": 9,
+      "choices": 103,
+      "lines": 698,
+      "total": 1,
+      "clientOutcomes": [
+        0,
+        1,
+        0
+      ],
+      "bought": [
+        "L07"
+      ],
+      "unlocked": 3
+    },
+    {
+      "id": "q08",
+      "meetings": 9,
+      "choices": 115,
+      "lines": 724,
+      "total": 3,
+      "clientOutcomes": [
+        1,
+        1,
+        1
+      ],
+      "bought": [
+        "L08",
+        "L07",
+        "L02",
+        "L01",
+        "L09",
+        "L06",
+        "L05",
+        "L03",
+        "L04",
+        "L10",
+        "exceptions",
+        "observation",
+        "values"
+      ],
+      "unlocked": 6
+    },
+    {
+      "id": "q09",
+      "meetings": 9,
+      "choices": 119,
+      "lines": 746,
+      "total": 2,
+      "clientOutcomes": [
+        1,
+        1,
+        0
+      ],
+      "bought": [
+        "L08",
+        "L05",
+        "observation",
+        "ambivalence",
+        "episodes"
+      ],
+      "unlocked": 4
+    },
+    {
+      "id": "q10",
+      "meetings": 9,
+      "choices": 119,
+      "lines": 753,
+      "total": 2,
+      "clientOutcomes": [
+        0,
+        1,
+        1
+      ],
+      "bought": [
+        "L02",
+        "exceptions",
+        "scaling",
+        "L08",
+        "values"
+      ],
+      "unlocked": 5
+    }
+  ],
+  "distinct_choices": 427,
+  "choice_nodes": 175,
+  "unique_refs": 1992,
+  "seen_but_not_chosen": 115,
+  "distinct_offered": 542
+}

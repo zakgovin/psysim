@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import {DATA,clientOutcomes} from '../dist/engine.js';
+
+function finalResult(meeting, changes) {
+  const history = Object.fromEntries(['M3', 'A3', 'V3'].map(id => [id, {...DATA.state_defaults_by_meeting[id]}]));
+  Object.assign(history[meeting], changes);
+  return clientOutcomes({completed: DATA.order, history}).find(row => row.meeting === meeting);
+}
+
+const vera = {plan:'vacancy', direction_named:true, evidence_ready:true, understanding:true};
+const results = [
+  [{...vera, pressure_unrepaired:true, bias_retained:true}, /решили/],
+  [{...vera, bias_retained:true, discipline_proposed:true}, /руководительниц/],
+  [{...vera, discipline_proposed:true}, /отправить письмо/],
+  [{plan:'vacancy', sending_retracted:true}, /сняли требование/],
+  [{evidence_ready:true, v2_understanding:true}, /другом примере/],
+  [{v2_understanding:true}, /точнее выразиться/],
+  [{summary_attempted:true}, /подолгу сидит/],
+  [vera, /какой ответ поможет ей решить/]
+];
+const details = new Set();
+for (const [state,expected] of results) {
+  const outcome = finalResult('V3',state);
+  assert.equal(outcome.achieved,false);
+  assert.match(outcome.detail,expected);
+  details.add(outcome.detail);
+}
+assert.equal(details.size,results.length);
+assert.equal(finalResult('V3',{...vera,goal:true}).achieved,true);
+const goalWithDisagreement = finalResult('V3',{...vera,goal:true,bias_retained:true});
+assert.equal(goalWithDisagreement.achieved,true);
+assert.match(goalWithDisagreement.detail,/определила/);
+assert.match(goalWithDisagreement.detail,/руководительнице/);
+
+const pressure = {pressure_pending:true,old_doubt_pending:false};
+assert.match(finalResult('M3',pressure).detail,/признали/);
+assert.doesNotMatch(finalResult('M3',{...pressure,old_doubt_pending:true}).detail,/признали/);
+console.log('Closing feedback distinguishes unaddressed concerns, partial repairs and a named direction.');
+
+const successfulAnton = {understanding:true, goal:true, support_ready:true};
+const antonRoutes = [
+  [{personal_words:true, chosen_action:true, reply_kind:'limit'}, /расспросить про музыку/],
+  [{small_words:true, reply_kind:'number'}, /их поездка/],
+  [{shared_story:true, chosen_action:true}, /у школы/],
+  [{direction_order:true, chosen_action:true, reply_kind:'practical'}, /предупредить Кирилла про машину/],
+  [{personal_words:true, reply_kind:'number'}, /грузового такси/]
+];
+const summaries = new Set();
+for (const [route,anchor] of antonRoutes) {
+  const state = {...successfulAnton, ...route};
+  const outcome = finalResult('A3',state);
+  assert.equal(outcome.achieved,true);
+  assert.match(outcome.detail,anchor);
+  summaries.add(outcome.detail);
+  const unresolved = finalResult('A3',{...state, ethics_open:true});
+  assert.equal(unresolved.achieved,false);
+  assert.match(unresolved.detail,/Ольг/);
+}
+assert.equal(summaries.size,antonRoutes.length);

@@ -1,0 +1,447 @@
+{
+  "method": "600 seeded nine-session runs per policy; uniformly random available decisions. Screens include shown dialogue and interface lines, not notebook or choice labels. Words render male forms once. Time = words/200..140 + 15..30 seconds per real decision. This is a design estimate, not measured play duration. All diagnostic skills ignore economy and are not a reachable purchase plan.",
+  "versions": {
+    "0.9": {
+      "none": {
+        "meetings": {
+          "M1": {
+            "screens": 88.0,
+            "words": 1010.0,
+            "decisions": 11.0,
+            "minutes_low": 7.9,
+            "minutes_high": 12.8
+          },
+          "A1": {
+            "screens": 91.0,
+            "words": 1153.5,
+            "decisions": 13.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.7
+          },
+          "V1": {
+            "screens": 60.0,
+            "words": 845.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.1
+          },
+          "M2": {
+            "screens": 70.0,
+            "words": 1145.0,
+            "decisions": 12.0,
+            "minutes_low": 8.7,
+            "minutes_high": 14.2
+          },
+          "A2": {
+            "screens": 74.0,
+            "words": 1115.0,
+            "decisions": 12.0,
+            "minutes_low": 8.6,
+            "minutes_high": 14.0
+          },
+          "V2": {
+            "screens": 64.0,
+            "words": 971.0,
+            "decisions": 11.0,
+            "minutes_low": 7.6,
+            "minutes_high": 12.5
+          },
+          "M3": {
+            "screens": 67.0,
+            "words": 1095.0,
+            "decisions": 11.0,
+            "minutes_low": 8.2,
+            "minutes_high": 13.4
+          },
+          "A3": {
+            "screens": 68.0,
+            "words": 1124.0,
+            "decisions": 13.0,
+            "minutes_low": 8.9,
+            "minutes_high": 14.5
+          },
+          "V3": {
+            "screens": 56.0,
+            "words": 886.0,
+            "decisions": 10.0,
+            "minutes_low": 6.9,
+            "minutes_high": 11.3
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.0817,
+          "anton": 0.15,
+          "vera": 0.11
+        },
+        "trials": 600
+      },
+      "cheap": {
+        "meetings": {
+          "M1": {
+            "screens": 88.0,
+            "words": 1010.0,
+            "decisions": 11.0,
+            "minutes_low": 7.9,
+            "minutes_high": 12.8
+          },
+          "A1": {
+            "screens": 91.0,
+            "words": 1153.5,
+            "decisions": 13.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.7
+          },
+          "V1": {
+            "screens": 60.0,
+            "words": 848.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.1
+          },
+          "M2": {
+            "screens": 72.0,
+            "words": 1170.5,
+            "decisions": 12.0,
+            "minutes_low": 8.9,
+            "minutes_high": 14.4
+          },
+          "A2": {
+            "screens": 75.0,
+            "words": 1138.5,
+            "decisions": 13.0,
+            "minutes_low": 8.8,
+            "minutes_high": 14.5
+          },
+          "V2": {
+            "screens": 67.0,
+            "words": 1003.0,
+            "decisions": 12.0,
+            "minutes_low": 8.0,
+            "minutes_high": 13.1
+          },
+          "M3": {
+            "screens": 69.0,
+            "words": 1115.0,
+            "decisions": 11.0,
+            "minutes_low": 8.4,
+            "minutes_high": 13.6
+          },
+          "A3": {
+            "screens": 71.0,
+            "words": 1182.0,
+            "decisions": 14.0,
+            "minutes_low": 9.3,
+            "minutes_high": 15.2
+          },
+          "V3": {
+            "screens": 59.0,
+            "words": 947.0,
+            "decisions": 11.0,
+            "minutes_low": 7.4,
+            "minutes_high": 12.2
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.0667,
+          "anton": 0.17,
+          "vera": 0.1517
+        },
+        "trials": 600
+      },
+      "all_diagnostic": {
+        "meetings": {
+          "M1": {
+            "screens": 88.0,
+            "words": 1010.0,
+            "decisions": 11.0,
+            "minutes_low": 7.9,
+            "minutes_high": 12.8
+          },
+          "A1": {
+            "screens": 91.0,
+            "words": 1153.5,
+            "decisions": 13.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.7
+          },
+          "V1": {
+            "screens": 61.0,
+            "words": 857.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.2
+          },
+          "M2": {
+            "screens": 72.0,
+            "words": 1181.0,
+            "decisions": 12.0,
+            "minutes_low": 8.9,
+            "minutes_high": 14.4
+          },
+          "A2": {
+            "screens": 78.0,
+            "words": 1183.5,
+            "decisions": 13.0,
+            "minutes_low": 9.3,
+            "minutes_high": 15.2
+          },
+          "V2": {
+            "screens": 72.0,
+            "words": 1105.0,
+            "decisions": 12.0,
+            "minutes_low": 8.6,
+            "minutes_high": 14.0
+          },
+          "M3": {
+            "screens": 71.0,
+            "words": 1141.5,
+            "decisions": 11.0,
+            "minutes_low": 8.6,
+            "minutes_high": 13.9
+          },
+          "A3": {
+            "screens": 74.0,
+            "words": 1221.0,
+            "decisions": 15.0,
+            "minutes_low": 9.8,
+            "minutes_high": 16.1
+          },
+          "V3": {
+            "screens": 62.0,
+            "words": 989.5,
+            "decisions": 11.0,
+            "minutes_low": 7.7,
+            "minutes_high": 12.6
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.075,
+          "anton": 0.1633,
+          "vera": 0.1333
+        },
+        "trials": 600
+      }
+    },
+    "0.10": {
+      "none": {
+        "meetings": {
+          "M1": {
+            "screens": 84.0,
+            "words": 987.5,
+            "decisions": 12.0,
+            "minutes_low": 8.0,
+            "minutes_high": 13.2
+          },
+          "A1": {
+            "screens": 89.0,
+            "words": 1143.5,
+            "decisions": 14.0,
+            "minutes_low": 9.2,
+            "minutes_high": 15.1
+          },
+          "V1": {
+            "screens": 60.0,
+            "words": 844.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.1
+          },
+          "M2": {
+            "screens": 70.0,
+            "words": 1147.0,
+            "decisions": 12.0,
+            "minutes_low": 8.7,
+            "minutes_high": 14.2
+          },
+          "A2": {
+            "screens": 73.0,
+            "words": 1113.5,
+            "decisions": 12.0,
+            "minutes_low": 8.6,
+            "minutes_high": 14.0
+          },
+          "V2": {
+            "screens": 59.0,
+            "words": 910.0,
+            "decisions": 11.0,
+            "minutes_low": 7.3,
+            "minutes_high": 12.0
+          },
+          "M3": {
+            "screens": 69.0,
+            "words": 1122.0,
+            "decisions": 13.0,
+            "minutes_low": 8.8,
+            "minutes_high": 14.5
+          },
+          "A3": {
+            "screens": 69.0,
+            "words": 1136.0,
+            "decisions": 13.0,
+            "minutes_low": 8.9,
+            "minutes_high": 14.6
+          },
+          "V3": {
+            "screens": 56.0,
+            "words": 894.5,
+            "decisions": 10.0,
+            "minutes_low": 7.0,
+            "minutes_high": 11.4
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.0883,
+          "anton": 0.1217,
+          "vera": 0.1817
+        },
+        "trials": 600
+      },
+      "cheap": {
+        "meetings": {
+          "M1": {
+            "screens": 84.0,
+            "words": 987.5,
+            "decisions": 12.0,
+            "minutes_low": 8.0,
+            "minutes_high": 13.2
+          },
+          "A1": {
+            "screens": 89.0,
+            "words": 1143.5,
+            "decisions": 14.0,
+            "minutes_low": 9.2,
+            "minutes_high": 15.1
+          },
+          "V1": {
+            "screens": 60.0,
+            "words": 848.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.1
+          },
+          "M2": {
+            "screens": 72.0,
+            "words": 1179.0,
+            "decisions": 12.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.6
+          },
+          "A2": {
+            "screens": 76.0,
+            "words": 1148.0,
+            "decisions": 13.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.6
+          },
+          "V2": {
+            "screens": 63.0,
+            "words": 948.0,
+            "decisions": 12.0,
+            "minutes_low": 7.7,
+            "minutes_high": 12.8
+          },
+          "M3": {
+            "screens": 71.0,
+            "words": 1142.0,
+            "decisions": 13.0,
+            "minutes_low": 9.0,
+            "minutes_high": 14.7
+          },
+          "A3": {
+            "screens": 73.0,
+            "words": 1194.5,
+            "decisions": 14.0,
+            "minutes_low": 9.4,
+            "minutes_high": 15.5
+          },
+          "V3": {
+            "screens": 59.0,
+            "words": 948.0,
+            "decisions": 11.0,
+            "minutes_low": 7.4,
+            "minutes_high": 12.1
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.095,
+          "anton": 0.1517,
+          "vera": 0.1867
+        },
+        "trials": 600
+      },
+      "all_diagnostic": {
+        "meetings": {
+          "M1": {
+            "screens": 84.0,
+            "words": 987.5,
+            "decisions": 12.0,
+            "minutes_low": 8.0,
+            "minutes_high": 13.2
+          },
+          "A1": {
+            "screens": 89.0,
+            "words": 1143.5,
+            "decisions": 14.0,
+            "minutes_low": 9.2,
+            "minutes_high": 15.1
+          },
+          "V1": {
+            "screens": 61.0,
+            "words": 856.0,
+            "decisions": 10.0,
+            "minutes_low": 6.8,
+            "minutes_high": 11.2
+          },
+          "M2": {
+            "screens": 73.0,
+            "words": 1196.5,
+            "decisions": 13.0,
+            "minutes_low": 9.2,
+            "minutes_high": 15.0
+          },
+          "A2": {
+            "screens": 79.0,
+            "words": 1195.0,
+            "decisions": 14.0,
+            "minutes_low": 9.5,
+            "minutes_high": 15.6
+          },
+          "V2": {
+            "screens": 68.0,
+            "words": 1062.0,
+            "decisions": 13.0,
+            "minutes_low": 8.6,
+            "minutes_high": 14.1
+          },
+          "M3": {
+            "screens": 73.0,
+            "words": 1176.5,
+            "decisions": 13.0,
+            "minutes_low": 9.3,
+            "minutes_high": 15.2
+          },
+          "A3": {
+            "screens": 75.0,
+            "words": 1231.5,
+            "decisions": 15.0,
+            "minutes_low": 9.9,
+            "minutes_high": 16.3
+          },
+          "V3": {
+            "screens": 63.0,
+            "words": 1002.5,
+            "decisions": 12.0,
+            "minutes_low": 7.9,
+            "minutes_high": 13.0
+          }
+        },
+        "random_success_fraction": {
+          "marina": 0.0717,
+          "anton": 0.1617,
+          "vera": 0.18
+        },
+        "trials": 600
+      }
+    }
+  }
+}

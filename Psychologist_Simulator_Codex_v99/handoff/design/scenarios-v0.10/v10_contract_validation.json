@@ -1,0 +1,999 @@
+{
+  "version": "0.10",
+  "recovery_cases": 108,
+  "methods": 18,
+  "cases": [
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "priority",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "priority",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M2",
+      "course": "values",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "conditions",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "conditions",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M2",
+      "course": "exceptions",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "first",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "first",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M2",
+      "course": "scaling",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "point",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "point",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M3",
+      "course": "episodes",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "relationship",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "relationship",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M3",
+      "course": "ambivalence",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "apply",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "compare",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "compare",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "direct",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "M3",
+      "course": "observation",
+      "application": "direct",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "both",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "both",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "priorities",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "priorities",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "convince",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A2",
+      "course": "ambivalence",
+      "application": "convince",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "check",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "check",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "cue",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "cue",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "interpret",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A2",
+      "course": "observation",
+      "application": "interpret",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "step",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "step",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "fallback",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "fallback",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "target",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A2",
+      "course": "scaling",
+      "application": "target",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "apply",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "repair_value",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "repair_value",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "standard",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A3",
+      "course": "values",
+      "application": "standard",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A3",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "apply",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "apply",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "clarify",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "clarify",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "A3",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "difference",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "difference",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "moment",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "moment",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "same",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V2",
+      "course": "episodes",
+      "application": "same",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "content",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "content",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "unknown",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "unknown",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "title",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V2",
+      "course": "values",
+      "application": "title",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V2",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "step",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "step",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "condition",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "condition",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "target",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V3",
+      "course": "scaling",
+      "application": "target",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "limit",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "limit",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V3",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "compare",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "compare",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "check",
+      "review": "check",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "check",
+      "review": "continue",
+      "history_retained": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "name",
+      "review": "check",
+      "history_retained": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "meeting": "V3",
+      "course": "observation",
+      "application": "name",
+      "review": "continue",
+      "history_retained": true,
+      "unresolved": true,
+      "repaired": false
+    }
+  ],
+  "unexplained_empty_notebook": [],
+  "baseline_small_menus": {
+    "M3-01": [
+      "continue",
+      "agreement",
+      "relieve"
+    ],
+    "A3-04T": [
+      "ground",
+      "action",
+      "cue"
+    ],
+    "V3-04A": [
+      "day",
+      "status",
+      "authority"
+    ]
+  },
+  "unchanged_macro_semantics": true,
+  "limitations": "Actual baseline histories plus targeted applications; does not exhaust all combinations of previous choices."
+}

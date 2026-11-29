@@ -1,0 +1,7 @@
+{
+  "checks": 2510,
+  "sampled_routes": 800,
+  "covered_choices": 56,
+  "mechanics_unchanged": true,
+  "notebook_missing_without_reason": []
+}

@@ -1,0 +1,311 @@
+{
+  "targeted_cases": 36,
+  "random_actual_histories": 1200,
+  "covered_V2_choices": 50,
+  "max_closing_stretch_excluding_interface_END_including_previous_reply": 6,
+  "methods": {
+    "episodes": [
+      "check",
+      "continue"
+    ],
+    "values": [
+      "check",
+      "continue"
+    ],
+    "ambivalence": [
+      "check",
+      "continue"
+    ]
+  },
+  "cases": [
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "difference",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "difference",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "moment",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "moment",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "same",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "episodes",
+      "application": "same",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "content",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "content",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "unknown",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "unknown",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "title",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "values",
+      "application": "title",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "plain",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "difference",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "difference",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "moment",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "moment",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "same",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "episodes",
+      "application": "same",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "content",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "content",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "unknown",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "unknown",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "title",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "values",
+      "application": "title",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "protect",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "check",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "pause",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "check",
+      "repaired": true,
+      "unresolved": false
+    },
+    {
+      "prior": "strained",
+      "course": "ambivalence",
+      "application": "push",
+      "review": "continue",
+      "repaired": false,
+      "unresolved": true
+    }
+  ],
+  "limitations": "Targeted and sampled actual V1→V2 histories, not exhaustive state enumeration or clinical content validation."
+}

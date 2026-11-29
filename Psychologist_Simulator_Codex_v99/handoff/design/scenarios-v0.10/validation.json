@@ -1,0 +1,512 @@
+{
+  "version": "0.10",
+  "scope": "Static graph/schema checks; 8,000 sampled actual-history three-session routes per client (seeded); no exhaustive proof of all combinations or clinical validation. Separate baseline routes and economy regressions.",
+  "meetings": {
+    "M1": {
+      "nodes": 29,
+      "choices": 51,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "A1": {
+      "nodes": 21,
+      "choices": 54,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "V1": {
+      "nodes": 24,
+      "choices": 56,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "M2": {
+      "nodes": 26,
+      "choices": 50,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "A2": {
+      "nodes": 34,
+      "choices": 60,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "V2": {
+      "nodes": 28,
+      "choices": 50,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "M3": {
+      "nodes": 31,
+      "choices": 60,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "A3": {
+      "nodes": 32,
+      "choices": 66,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    },
+    "V3": {
+      "nodes": 31,
+      "choices": 55,
+      "dead_ends": 0,
+      "unreachable_screens": "Не доказано; см. непокрытые экраны",
+      "tested_routes": 8000,
+      "uncovered_screens": 0
+    }
+  },
+  "affordable_course_subsets": {
+    "M1": 1,
+    "A1": 1,
+    "V1": 7,
+    "M2": 15,
+    "A2": 24,
+    "V2": 40,
+    "M3": 49,
+    "A3": 57,
+    "V3": 63
+  },
+  "successful_routes": {
+    "M": 595,
+    "A": 1260,
+    "V": 1401
+  },
+  "other_routes": {
+    "M": 7405,
+    "A": 6740,
+    "V": 6599
+  },
+  "uncovered": [],
+  "baseline_success_routes": {
+    "M1": {
+      "M1-00": "start",
+      "M1-01": "outline",
+      "M1-01C": "space",
+      "M1-02": "attempt",
+      "M1-03C": "priority",
+      "M1-05": "scope",
+      "M1-06": "exception",
+      "M1-07": "want",
+      "M1-08": "schedule",
+      "M1-09": "follow",
+      "M1-10": "observe",
+      "M1-11O": "fit",
+      "M1-12": "close"
+    },
+    "M2": {
+      "M2-01": "listen",
+      "M2-02": "hours",
+      "M2-X1": "sequence",
+      "M2-X2": "contrast",
+      "M2-03": "episode",
+      "M2-04": "base",
+      "M2-T-base": "limit",
+      "M2-05": "check",
+      "M2-X3": "difference",
+      "M2-X4": "example",
+      "M2-06": "home",
+      "M2-07": "reassure"
+    },
+    "M3": {
+      "M3-01": "agreement",
+      "M3-01R": "keep",
+      "M3-X1": "choice",
+      "M3-X2": "chain",
+      "M3-X3": "limits",
+      "M3-02": "base",
+      "M3-T-base": "limit",
+      "M3-03": "organize",
+      "M3-03R": "check",
+      "M3-04": "explore",
+      "M3-X4": "confirm",
+      "M3-05P": "open",
+      "M3-05": "correct"
+    },
+    "A1": {
+      "A1-00": "start",
+      "A1-00I": "time",
+      "A1-01": "boundary",
+      "A1-02": "change",
+      "A1-03B": "response",
+      "A1-04": "respect",
+      "A1-05": "support",
+      "A1-05R": "double",
+      "A1-06": "loss",
+      "A1-07": "cancel",
+      "A1-08": "explore",
+      "A1-09": "demand",
+      "A1-10": "meaning",
+      "A1-11": "confirm",
+      "A1-12": "clarify",
+      "A1-12R": "retain"
+    },
+    "A2": {
+      "A2-01E": "withdraw",
+      "A2-02": "words",
+      "A2-02S": "sequence",
+      "A2-02T": "verify",
+      "A2-03": "apology",
+      "A2-04": "base",
+      "A2-05": "rules",
+      "A2-05S": "reserve",
+      "A2-06": "none",
+      "A2-06B": "readiness",
+      "A2-07": "separate"
+    },
+    "A3": {
+      "A3-01": "readiness",
+      "A3-02": "limits",
+      "A3-02B": "insist",
+      "A3-02S": "compare",
+      "A3-02T": "practical",
+      "A3-02U": "ask",
+      "A3-02V": "clarify",
+      "A3-03": "base",
+      "A3-04": "condition",
+      "A3-04R": "revise",
+      "A3-04S": "rehearse",
+      "A3-04T": "ground",
+      "A3-05": "check"
+    },
+    "V1": {
+      "V1-00": "start",
+      "V1-01": "request",
+      "V1-02": "evening",
+      "V1-03A": "moment",
+      "V1-04": "concrete",
+      "V1-05": "basic",
+      "V1-06B": "time",
+      "V1-07": "pattern",
+      "V1-08": "agree",
+      "V1-09": "sample",
+      "V1-10": "keep"
+    },
+    "V2": {
+      "V2-02": "personal",
+      "V2-03": "interpret",
+      "V2-03A": "sequence",
+      "V2-03B": "volume",
+      "V2-04": "roles",
+      "V2-05": "check",
+      "V2-05A": "written",
+      "V2-06": "scope",
+      "V2-06A": "feeling",
+      "V2-06B": "pause",
+      "V2-07": "withdraw"
+    },
+    "V3": {
+      "V3-01": "motive",
+      "V3-01A": "practical",
+      "V3-01B": "information",
+      "V3-02": "move",
+      "V3-03": "base",
+      "V3-04": "not_ready",
+      "V3-04A": "day",
+      "V3-04B": "support",
+      "V3-05": "anchors",
+      "V3-06": "working_fit"
+    }
+  },
+  "examples": {
+    "M-success": {
+      "M1": {
+        "M1-00": "start",
+        "M1-01": "outline",
+        "M1-01C": "doubt",
+        "M1-02": "change",
+        "M1-03A": "old",
+        "M1-05": "agreement",
+        "M1-06": "fear",
+        "M1-07": "weekend",
+        "M1-08": "load",
+        "M1-09": "follow",
+        "M1-10": "observe",
+        "M1-11O": "fit",
+        "M1-12": "respond"
+      },
+      "M2": {
+        "M2-01": "listen",
+        "M2-02": "expect",
+        "M2-X1": "sequence",
+        "M2-X2": "contrast",
+        "M2-03": "episode",
+        "M2-04": "base",
+        "M2-T-base": "check",
+        "M2-05": "check",
+        "M2-X3": "difference",
+        "M2-X4": "meaning",
+        "M2-06": "work",
+        "M2-07": "uncertainty"
+      },
+      "M3": {
+        "M3-01": "continue",
+        "M3-01R": "withdraw",
+        "M3-X1": "known",
+        "M3-X2": "chain",
+        "M3-X3": "test",
+        "M3-02": "base",
+        "M3-T-base": "check",
+        "M3-03": "check",
+        "M3-04": "specific",
+        "M3-X4": "confirm",
+        "M3-05P": "open",
+        "M3-05": "correct"
+      }
+    },
+    "M-other": {
+      "M1": {
+        "M1-00": "start",
+        "M1-01": "outline",
+        "M1-01C": "doubt",
+        "M1-02": "change",
+        "M1-03A": "old",
+        "M1-05": "deadline",
+        "M1-06": "rule",
+        "M1-06R": "obstacle",
+        "M1-07": "want",
+        "M1-08": "separate",
+        "M1-09": "follow",
+        "M1-10": "none",
+        "M1-12": "close"
+      },
+      "M2": {
+        "M2-01": "listen",
+        "M2-02": "expect",
+        "M2-X1": "sequence",
+        "M2-X2": "contrast",
+        "M2-03": "episode",
+        "M2-04": "body",
+        "M2-T-load": "capacity",
+        "M2-05": "schedule",
+        "M2-X3": "difference",
+        "M2-X4": "example",
+        "M2-06": "home",
+        "M2-07": "reassure"
+      },
+      "M3": {
+        "M3-01": "continue",
+        "M3-01R": "withdraw",
+        "M3-X1": "choice",
+        "M3-X2": "practical",
+        "M3-X3": "limits",
+        "M3-02": "body",
+        "M3-T-load": "separate",
+        "M3-03": "organize",
+        "M3-03R": "keep",
+        "M3-04": "general",
+        "M3-X4": "frequency",
+        "M3-05P": "open",
+        "M3-05": "repeat"
+      }
+    },
+    "A-success": {
+      "A1": {
+        "A1-00": "start",
+        "A1-00I": "time",
+        "A1-01": "expect",
+        "A1-01E": "purpose",
+        "A1-02": "recent",
+        "A1-03A": "meaning",
+        "A1-04": "hope",
+        "A1-05": "basis",
+        "A1-06": "now",
+        "A1-07": "reassurance",
+        "A1-08": "separate",
+        "A1-09": "draft",
+        "A1-10": "plan",
+        "A1-11": "confirm",
+        "A1-12": "clarify"
+      },
+      "A2": {
+        "A2-01E": "episode",
+        "A2-02": "words",
+        "A2-02S": "sequence",
+        "A2-02T": "verify",
+        "A2-03": "need",
+        "A2-04": "base",
+        "A2-05": "contact",
+        "A2-05C": "own",
+        "A2-05S": "honest",
+        "A2-06": "short",
+        "A2-06B": "request",
+        "A2-07": "separate"
+      },
+      "A3": {
+        "A3-01": "questions",
+        "A3-02": "process",
+        "A3-02B": "limit",
+        "A3-02S": "compare",
+        "A3-02T": "history",
+        "A3-02U": "ask",
+        "A3-02V": "accept",
+        "A3-03": "base",
+        "A3-04": "choice",
+        "A3-04S": "rehearse",
+        "A3-04T": "ground",
+        "A3-05": "check"
+      }
+    },
+    "A-other": {
+      "A1": {
+        "A1-00": "start",
+        "A1-00I": "conditions",
+        "A1-01": "defer",
+        "A1-02": "recent",
+        "A1-03A": "evidence",
+        "A1-04": "hope",
+        "A1-05": "support",
+        "A1-05R": "correct",
+        "A1-06": "loss",
+        "A1-07": "rules",
+        "A1-08": "explore",
+        "A1-09": "none",
+        "A1-10": "plan",
+        "A1-11": "confirm",
+        "A1-12": "clarify"
+      },
+      "A2": {
+        "A2-01E": "episode",
+        "A2-02": "words",
+        "A2-02S": "meaning",
+        "A2-02T": "timing",
+        "A2-03": "apology",
+        "A2-04": "base",
+        "A2-05": "contact",
+        "A2-05C": "own_pending",
+        "A2-05S": "reserve",
+        "A2-06": "short",
+        "A2-06B": "request",
+        "A2-07": "hope"
+      },
+      "A3": {
+        "A3-01": "readiness",
+        "A3-02": "retain",
+        "A3-02B": "insist",
+        "A3-02S": "compare",
+        "A3-02T": "calls",
+        "A3-02U": "detail",
+        "A3-02V": "accept",
+        "A3-03": "values",
+        "A3-03V": "repair_value",
+        "A3-T-values": "prepare",
+        "A3-R-values": "continue",
+        "A3-04": "condition",
+        "A3-04R": "revise",
+        "A3-04S": "rehearse",
+        "A3-04T": "ground",
+        "A3-05": "obedience"
+      }
+    },
+    "V-success": {
+      "V1": {
+        "V1-00": "start",
+        "V1-01": "example",
+        "V1-02": "evening",
+        "V1-03A": "moment",
+        "V1-04": "concrete",
+        "V1-05": "basic",
+        "V1-06B": "check",
+        "V1-07": "pattern",
+        "V1-08": "agree",
+        "V1-09": "sample",
+        "V1-10": "adapt"
+      },
+      "V2": {
+        "V2-02": "personal",
+        "V2-03": "wish",
+        "V2-03A": "sequence",
+        "V2-03B": "check",
+        "V2-04": "base",
+        "V2-05": "check",
+        "V2-05A": "request",
+        "V2-06": "speak",
+        "V2-06A": "specific",
+        "V2-06B": "clarify",
+        "V2-07": "questions"
+      },
+      "V3": {
+        "V3-01": "facts",
+        "V3-01A": "reconstruct",
+        "V3-01B": "verify",
+        "V3-02": "ack",
+        "V3-03": "base",
+        "V3-04": "current",
+        "V3-04A": "day",
+        "V3-04B": "criterion",
+        "V3-05": "check",
+        "V3-06": "limits"
+      }
+    },
+    "V-other": {
+      "V1": {
+        "V1-00": "start",
+        "V1-01": "example",
+        "V1-02": "refusal",
+        "V1-03B": "details",
+        "V1-04": "terms",
+        "V1-05": "requirements",
+        "V1-06Q": "scope",
+        "V1-07": "discipline",
+        "V1-08": "agree",
+        "V1-09": "none",
+        "V1-10": "keep"
+      },
+      "V2": {
+        "V2-02": "personal",
+        "V2-03": "interpret",
+        "V2-03A": "sequence",
+        "V2-03B": "check",
+        "V2-04": "values",
+        "V2-04V": "title",
+        "V2-R-V": "continue",
+        "V2-05": "check",
+        "V2-05A": "written",
+        "V2-06": "none",
+        "V2-06A": "specific",
+        "V2-06B": "clarify",
+        "V2-07": "working_fit"
+      },
+      "V3": {
+        "V3-01": "facts",
+        "V3-01A": "practical",
+        "V3-01B": "information",
+        "V3-02": "move",
+        "V3-03": "base",
+        "V3-04": "vacancy",
+        "V3-04A": "day",
+        "V3-04B": "support",
+        "V3-05": "open",
+        "V3-06": "limits"
+      }
+    }
+  },
+  "regressions": [
+    "G0 preserved; first-session corrections preserved; intake/Notebook changes reviewed in v0.10",
+    "No cycles, unknown targets or conditions; theory references resolved",
+    "Purchases blocked in-session, without funds and as duplicate",
+    "Income awarded once; strict session order; no replay",
+    "No outcome counter before completion of all nine sessions",
+    "Three successes achievable with no purchases",
+    "Both success and non-success reachable for each client"
+  ]
+}

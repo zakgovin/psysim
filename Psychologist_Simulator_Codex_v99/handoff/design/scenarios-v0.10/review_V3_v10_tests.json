@@ -1,0 +1,298 @@
+{
+  "targeted": [
+    {
+      "course": "scaling",
+      "application": "step",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "step",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "condition",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "condition",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "target",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "scaling",
+      "application": "target",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": true,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "step",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "step",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "condition",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "condition",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "scaling",
+      "application": "target",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "scaling",
+      "application": "target",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": true,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "limit",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "limit",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": true,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "transfer",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "limit",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "limit",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": true,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "compare",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "compare",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "check",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "check",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "name",
+      "review": "check",
+      "adverse_history": false,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "observation",
+      "application": "name",
+      "review": "continue",
+      "adverse_history": false,
+      "unresolved": true,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "compare",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "compare",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "check",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "check",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": false
+    },
+    {
+      "course": "observation",
+      "application": "name",
+      "review": "check",
+      "adverse_history": true,
+      "unresolved": false,
+      "repair": true
+    },
+    {
+      "course": "observation",
+      "application": "name",
+      "review": "continue",
+      "adverse_history": true,
+      "unresolved": true,
+      "repair": false
+    }
+  ],
+  "baseline_replays": 300,
+  "random_histories": 1200,
+  "baseline_successes": 35,
+  "V3_nodes": 31,
+  "V3_choices": 55,
+  "status": "passed"
+}

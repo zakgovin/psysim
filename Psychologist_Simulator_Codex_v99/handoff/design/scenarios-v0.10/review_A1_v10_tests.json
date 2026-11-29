@@ -1,0 +1,16 @@
+{
+  "sampled_A1_histories": 1200,
+  "nodes": 21,
+  "choices": 54,
+  "unexplained_empty_notebook": [],
+  "first_decision_screens": {
+    "min": 5,
+    "max": 5
+  },
+  "historical_regressions": [
+    "next meeting spoken on every path",
+    "none+push does not invent sending",
+    "correction retains strain",
+    "withdraw and retain distinct"
+  ]
+}

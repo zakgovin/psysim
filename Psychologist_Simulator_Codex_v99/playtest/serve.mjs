@@ -1,0 +1,67 @@
+import {createServer} from 'node:http';
+import {DatabaseSync} from 'node:sqlite';
+import {readFile, mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {extname, resolve, sep} from 'node:path';
+import worker from './server/index.js';
+
+const port = Number(process.argv[2] ?? 8765);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Укажите порт от 1 до 65535.');
+const origin = 'http://127.0.0.1:'+port;
+const root = fileURLToPath(new URL('./client',import.meta.url));
+const local = new URL('./runs/',import.meta.url);
+await mkdir(local,{recursive:true});
+const db = new DatabaseSync(fileURLToPath(new URL('browser.sqlite',local)));
+db.exec('CREATE TABLE IF NOT EXISTS local_migrations(name TEXT PRIMARY KEY)');
+for (const name of ['0000_shared_decisions','0001_playtest','0002_story_decisions']) {
+  if (db.prepare('SELECT 1 FROM local_migrations WHERE name=?').get(name)) continue;
+  const sql = await readFile(new URL('./database/'+name+'.sql',import.meta.url),'utf8');
+  db.exec('BEGIN');
+  try {
+    db.exec(sql);
+    db.prepare('INSERT INTO local_migrations VALUES(?)').run(name);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+const DB = {
+  prepare(sql) {
+    return {bind(...args) {
+      const stmt = db.prepare(sql);
+      return {run:()=>stmt.run(...args),all:()=>({results:stmt.all(...args)})};
+    }};
+  },
+  async batch(statements) {
+    db.exec('BEGIN');
+    try {
+      const results = statements.map(s=>s.all());
+      db.exec('COMMIT');
+      return results;
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  }
+};
+const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
+const ASSETS = {
+  async fetch(request) {
+    if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405});
+    const path = resolve(root,'.'+decodeURIComponent(new URL(request.url).pathname));
+    if (!path.startsWith(root+sep)) return new Response(null,{status:404});
+    try {
+      const body = await readFile(path);
+      return new Response(request.method==='HEAD'?null:body,{headers:{'Content-Type':mime[extname(path)]??'application/octet-stream','Content-Length':String(body.length)}});
+    } catch { return new Response(null,{status:404}); }
+  }
+};
+const server = createServer(async(req,res)=>{
+  try {
+    if (!req.url.startsWith('/') || req.url.startsWith('//') || req.headers.host !== new URL(origin).host) {
+      res.writeHead(400).end();return;
+    }
+    const request = new Request(origin+req.url,{method:req.method,headers:req.headers,
+      ...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})});
+    const response = await worker.fetch(request,{DB,ASSETS});
+    res.writeHead(response.status,Object.fromEntries(response.headers));
+    res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
+  } catch (e) { console.error(e.message); if(!res.headersSent) res.writeHead(500); res.end(); }
+});
+server.on('error',e=>{console.error(e.message);process.exitCode=1;});
+server.listen(port,'127.0.0.1',()=>console.log('Симулятор психолога — '+origin+'\nОстановка: Ctrl+C'));

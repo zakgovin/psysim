@@ -1,0 +1,341 @@
+{
+  "targeted_cases": 36,
+  "cases": [
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "repair_value",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "repair_value",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "standard",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "baseline",
+      "course": "values",
+      "application": "standard",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "baseline",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "baseline",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "repair_value",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "repair_value",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "standard",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "values",
+      "application": "standard",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "absence",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "exceptions",
+      "application": "repeat",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "apply",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "apply",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "clarify",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "second_message",
+      "review": "continue",
+      "misstep": false,
+      "unresolved": false,
+      "repaired": false
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "clarify",
+      "misstep": true,
+      "unresolved": false,
+      "repaired": true
+    },
+    {
+      "history": "unresolved_ethics",
+      "course": "episodes",
+      "application": "repeat",
+      "review": "continue",
+      "misstep": true,
+      "unresolved": true,
+      "repaired": false
+    }
+  ],
+  "actual_random_histories": 900,
+  "sample_successes": 149,
+  "covered_A3_nodes": 32,
+  "covered_A3_choices": 66,
+  "free_alternatives": [
+    "ground",
+    "action",
+    "cue"
+  ],
+  "neutral_review_menus": true,
+  "repair_preserves_other_ethics_and_history": true,
+  "macro_recalculation_at_A3_04": true
+}

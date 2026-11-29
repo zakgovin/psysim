@@ -1,0 +1,14 @@
+interface:
+  display_name: Связность диалогов
+  short_description: Проверка реплики по всем ведущим к ней веткам
+  default_prompt: Используй $review-dialogue-continuity, чтобы проверить, как выбранная
+    реплика продолжает разговор на каждой ведущей к ней ветке.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
