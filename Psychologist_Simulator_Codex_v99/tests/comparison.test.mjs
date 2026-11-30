@@ -29,6 +29,7 @@ for(const [node,title] of Object.entries(highlights)){
       comparison:{meetings:{[meeting]:{...save.comparison.meetings[meeting],decisions:[{node,choice:choice.id}]}}}};
     const card=cardsFor(record,DATA).find(c=>c.node===node);
     if (node==='M3-05') {
+      for (const line of choice.dialogue.filter(l=>l.speaker==='Марина')) assert.ok(line.decisionSummary);
       assert.equal(card.title, choice.id==='repeat'
         ? 'Что происходит, когда Марина ищет слова, которые точно никого не обидят?'
         : 'Что Марина хочет выяснить, прежде чем дать ответ?');

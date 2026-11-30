@@ -1,9 +1,9 @@
-import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=2181b57b42a7';
+import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=147c9326db04';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
-import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=2ba55fff6cb4';
+import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=22d898099c4b';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=bdee89c698f4';
 import {characterFor} from './characters.js?v=e06c27c2afea';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=8162889b04df';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=0c87482516fe';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -164,7 +164,9 @@ function dispatch(action,revision=save?.revision){
     if (action.type==='start' || action.type==='setup' || action.type==='reset' || action.type==='resetScene' || !!previous.active!==!!next.active) {
       history.replaceState({psysim:routeFor('home')},'');
     }
-    render();stageMilestones(playtestEvents(previous,next,action));
+    render();
+    if (!previous.receipt && next.receipt) window.scrollTo({top:0,behavior:'instant'});
+    stageMilestones(playtestEvents(previous,next,action));
     if (previous.completed.length!==next.completed.length || action.type==='resetScene' || action.type==='reset') syncReports();
     if (action.type==='reset' && previous.comparison) { try {sharedStats.forgetSent(previous.comparison.run);} catch {} }
   }catch(e){problem=e.name==='QuotaExceededError'?'Не удалось сохранить прогресс: в браузере нет свободного места. Действие не выполнено.':e.message;render();}
@@ -288,6 +290,16 @@ function session(){const a=save.active,line=currentScreen(save),opts=visibleChoi
 const speaker=psychologist?speakerName(current.speaker,save):current?.speaker==='Ремарка'?'':current?.speaker==='Интерфейс'?'':current?.speaker||'';
 keepScreen(a,current,opts);
 shell(`${scene()}<section class="vn-bottom"><div class="paper dialogue${psychologist ? ' dialogue-psychologist' : ''}"><div class="speaker">${esc(speaker)}</div>${save.settings.developer?`<div class="dialogue-reference">${esc(dialogueReference(save))}</div>`:""}<p class="line" aria-live="polite">${speech(current?.text||'')}</p>${isChoice?'':`<footer class="dialogue-footer"><button class="primary" data-next aria-keyshortcuts="D ArrowRight Space">Далее ${icon('arrow')}</button></footer>`}</div>${isChoice?`<div class="choices">${replyList(opts)}</div>`:''}</section>`);
+  if (a.node==='M1-01' && a.phase==='lines' && a.index===0) {
+    const sprite=app.querySelector('.client-sprite');
+    const sheet=app.querySelector('.vn-bottom');
+    const next=sheet.querySelector('[data-next]');
+    if (sprite && !sprite.naturalWidth) {
+      sheet.style.visibility='hidden';next.disabled=true;
+      // Show the entrance and its caption together. A missing image still lets the player proceed.
+      sprite.decode().catch(()=>{}).then(()=>{sheet.style.visibility='';next.disabled=false;});
+    }
+  }
   if (isChoice) app.querySelector('[data-choice]')?.focus({preventScroll:true});
 }
 function courseTitle(course) {
@@ -312,13 +324,13 @@ function catalog(type){
    ? [...DATA.library.filter(note=>note.price===0), ...DATA.library.filter(note=>note.price!==0)]
    : DATA.courses;
  function card(n){const owned=(books?save.ownedNotes:save.courses).includes(n.id),available=save.completed.length>=n.unlock_after_sessions,readable=books&&owned;
- return `<article class="catalog-item ${available?'':'locked'} ${readable?'note-card':''}" ${readable?`data-note="${n.id}" role="button" tabindex="0" aria-label="${esc(n.title)}"`:''}><div>${books?(save.reading[n.id]?.read?'<span class="tag">Прочитано</span>':''):(owned?'<span class="tag">Обучение завершено</span>':'')}<h3>${books ? esc(n.title) : courseTitle(n)}</h3><p>${esc(!books && owned ? courseExamples[n.id] : n.application)}</p></div>${owned?(books?'':'<span class="status">Приём доступен</span>'):available?`<button class="secondary" data-buy="${n.id}" ${save.balance<n.price?'disabled':''}>${books?'Открыть':'Пройти'} · ${money(n.price)}</button>${save.balance<n.price?`<span class="quiet">Не хватает ${money(n.price-save.balance)}</span>`:''}`:`<span class="status">${unlockMeeting(n.unlock_after_sessions)}</span>`}</article>`;}
+ return `<article class="catalog-item ${available?'':'locked'} ${readable?'note-card':''}" ${readable?`data-note="${n.id}" role="button" tabindex="0" aria-label="${esc(n.title)}"`:''}><div>${books?(save.reading[n.id]?.read?'<span class="tag">Прочитано</span>':''):(owned?'<span class="tag">Обучение завершено</span>':'')}<h3>${books ? esc(n.title) : courseTitle(n)}</h3><p>${esc(!books && owned ? courseExamples[n.id] : n.application)}</p></div>${owned?(books?'':'<span class="status">Приём доступен</span>'):available?`<button class="secondary" data-buy="${n.id}" ${save.balance<n.price?'disabled':''}>${books?'Открыть':'Пройти'} за ${money(n.price)}</button>${save.balance<n.price?`<span class="quiet">Не хватает ${money(n.price-save.balance)}</span>`:''}`:`<span class="status">${unlockMeeting(n.unlock_after_sessions)}</span>`}</article>`;}
  const intro=books&&save.tutorial.stage==='library'?`<div class="paper tutorial-note"><p>${helpText.library}</p><button class="primary" data-tutorial-next>Заглянуть в Блокнот</button></div>`:!books&&!save.tutorial.trainingVisited?`<div class="paper tutorial-note"><p>${helpText.training}</p><button class="primary" data-training-intro>Понятно</button></div>`:'';
  shell(`<section class="reading-column">${pageHead(helpNames[type],type)}${intro}<div class="catalog">${items.map(card).join('')}</div></section>`);
 }
 function notebookHTML(client){const p=people[client],notes=save.notebook.filter(n=>n.client===client);const meetings=[...new Set(notes.map(n=>n.meeting))].reverse();return `<div class="tabs" role="group" aria-label="Клиенты">${Object.entries(people).map(([k,p])=>`<button class="tab ${client===k?'selected':''}" data-client="${k}" aria-pressed="${client===k}">${p.name}</button>`).join('')}</div><h2>${p.full}</h2>${notes.length?meetings.map(m=>`<section class="notes-group"><h3>${m[1]==='0'?'При записи на приём':'Встреча '+m[1]}</h3><ul>${notes.filter(n=>n.meeting===m).map(n=>`<li>${speech(n.text)}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Записей пока нет. Они появятся по мере разговора.</p>'}`;}
 function notebookPage(){shell(`<section class="reading-column">${pageHead('Блокнот','notebook')}${notebookHTML(noteClient)}${save.tutorial.stage==='notebook'?`<div class="paper tutorial-note"><p>${helpText.notebook}</p><button class="primary" data-tutorial-next>Вернуться в кабинет</button></div>`:''}</section>`);document.querySelectorAll('[data-client]').forEach(b=>b.onclick=()=>{noteClient=b.dataset.client;notebookPage();});}
-function receipt(){const p=people[save.receipt.meeting[0]];shell(`<section class="receipt"><p class="eyebrow">Встреча ${save.receipt.meeting[1]} · ${p.name}</p><h1>На сегодня всё.</h1><p class="intro">Разговор завершён. Записи остались в Блокноте.</p><div class="amount">+1 000 ₽</div><p class="quiet">Свободные средства после расходов на жизнь и работу.</p><div class="rule"></div><p class="quiet">Можно открыть заметки или пройти обучение перед следующей встречей.</p><button class="primary" data-receipt aria-keyshortcuts="D ArrowRight Space">${save.completed.length===9?'Завершить этап':'Вернуться в кабинет'} ${icon('arrow')}</button></section>`);}
+function receipt(){const p=people[save.receipt.meeting[0]];shell(`<section class="receipt"><p class="eyebrow">Встреча ${save.receipt.meeting[1]}. ${p.name}</p><h1>На сегодня всё.</h1><p class="intro">Разговор завершён. Записи остались в Блокноте.</p><div class="amount">+1 000 ₽</div><p class="quiet">Свободные средства после расходов на жизнь и работу.</p><div class="rule"></div><p class="quiet">Можно открыть заметки или пройти обучение перед следующей встречей.</p><button class="primary" data-receipt aria-keyshortcuts="D ArrowRight Space">${save.completed.length===9?'Завершить этап':'Вернуться в кабинет'} ${icon('arrow')}</button></section>`);}
 const shareFiles=new Map();
 function prepareShareFiles(cards) {
   if(!navigator.share || !navigator.canShare || typeof File==='undefined') return;
@@ -520,7 +532,7 @@ function noteContent(note) {
 function notePage(){const n=DATA.library.find(x=>x.id===noteId);if(!n||!save.ownedNotes.includes(noteId)){goView('library');return;}
  shell(`<section class="note-page reading-column"><button class="text-button" data-view="library">← Библиотека</button>${pageHead(n.title,'library')}<div class="note-body">${noteContent(n)}<details><summary>Источники</summary><p>Теоретические ориентиры указаны ниже. Разборы ситуаций и примеры реплик составлены для игры и не являются цитатами из источников.</p>${n.sources.map(k=>{const source=DATA.sources[k];return `<p><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a></p>`;}).join('')}</details></div><div class="note-actions">${save.reading[noteId]?.read?'<button class="primary" data-view="library">В Библиотеку</button>':'<button class="primary" data-read-note>Прочитано</button>'}</div></section>`);
 }
-function showBuy(id){if(save.active)return;const n=[...DATA.courses,...DATA.library].find(x=>x.id===id),rev=save.revision;openModal(n.flag?'Пройти обучение':'Открыть заметку',`<h2>${n.flag ? courseTitle(n) : esc(n.title)}</h2><p>${esc(n.application)}</p><p class="quiet">${n.flag?esc(courseExamples[n.id]):'После покупки заметку можно читать между встречами.'}</p><p>Стоимость: <strong>${money(n.price)}</strong><br>Останется: ${money(save.balance-n.price)}</p><div class="modal-actions"><button class="secondary" id="cancel-buy">Отмена</button><button class="primary" id="confirm-buy">${n.flag?'Пройти':'Открыть'} · ${money(n.price)}</button></div>`);modal.querySelector('#cancel-buy').onclick=closeModal;modal.querySelector('#confirm-buy').onclick=()=>{closeModal();dispatch({type:'buy',id},rev);};}
+function showBuy(id){if(save.active)return;const n=[...DATA.courses,...DATA.library].find(x=>x.id===id),rev=save.revision;openModal(n.flag?'Пройти обучение':'Открыть заметку',`<h2>${n.flag ? courseTitle(n) : esc(n.title)}</h2><p>${esc(n.application)}</p><p class="quiet">${n.flag?esc(courseExamples[n.id]):'После покупки заметку можно читать между встречами.'}</p><p>Стоимость: <strong>${money(n.price)}</strong><br>Останется: ${money(save.balance-n.price)}</p><div class="modal-actions"><button class="secondary" id="cancel-buy">Отмена</button><button class="primary" id="confirm-buy">${n.flag?'Пройти':'Открыть'} за ${money(n.price)}</button></div>`);modal.querySelector('#cancel-buy').onclick=closeModal;modal.querySelector('#confirm-buy').onclick=()=>{closeModal();dispatch({type:'buy',id},rev);};}
 function settingsPage() {
  const rev = save.revision;
  shell(`
@@ -563,7 +575,7 @@ function settingsPage() {
  document.querySelector('#large-text').onchange=e=>{dispatch({type:'settings',large:e.currentTarget.checked},rev);document.querySelector('#large-text')?.focus({preventScroll:true});};
  document.querySelector('#reset-progress').onclick=()=>{resetTarget='';if(save.settings.developer)dispatch({type:'prepareSceneReset'},rev);visit('reset');render();window.scrollTo(0,0);};
 }
-function resetPage(){if(!save.settings.developer||!save.sceneCheckpoints.some(c=>c.active.node===resetTarget))resetTarget='';const rev=save.revision;shell(`<section class="settings-page reset-page"><button class="text-button" id="reset-back">← Настройки</button><h1>Сбросить прогресс?</h1>${save.settings.developer?`<label class="reset-target" for="reset-target">Вернуться к началу<select id="reset-target"><option value="">Всей игры</option>${save.sceneCheckpoints.map(c=>`<option value="${esc(c.active.node)}" ${resetTarget===c.active.node?'selected':''}>${esc(c.active.node)} · ${{M:'Марина',A:'Антон',V:'Вера'}[c.active.meeting[0]]}</option>`).join('')}</select></label><p class="quiet">Доступны посещённые сцены.</p>`:''}<p class="reset-description">${resetTarget?`Игра продолжится с начала ${esc(resetTarget)}. Последующие решения будут сброшены.`:'Игра начнётся заново, с создания персонажа.'}</p><div class="reset-slider"><span class="reset-hint">Проведите вправо</span><button class="reset-handle" role="slider" aria-label="Сбросить прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="reset-keyboard">${icon('arrow')}</button></div><span class="sr-only" id="reset-keyboard">Переместите кнопку до конца вправо. С клавиатуры: стрелка вправо до 100 процентов, затем Enter.</span></section>`);
+function resetPage(){if(!save.settings.developer||!save.sceneCheckpoints.some(c=>c.active.node===resetTarget))resetTarget='';const rev=save.revision;shell(`<section class="settings-page reset-page"><button class="text-button" id="reset-back">← Настройки</button><h1>Сбросить прогресс?</h1>${save.settings.developer?`<label class="reset-target" for="reset-target">Вернуться к началу<select id="reset-target"><option value="">Всей игры</option>${save.sceneCheckpoints.map(c=>`<option value="${esc(c.active.node)}" ${resetTarget===c.active.node?'selected':''}>${esc(c.active.node)} — ${{M:'Марина',A:'Антон',V:'Вера'}[c.active.meeting[0]]}</option>`).join('')}</select></label><p class="quiet">Доступны посещённые сцены.</p>`:''}<p class="reset-description">${resetTarget?`Игра продолжится с начала ${esc(resetTarget)}. Последующие решения будут сброшены.`:'Игра начнётся заново, с создания персонажа.'}</p><div class="reset-slider"><span class="reset-hint">Проведите вправо</span><button class="reset-handle" role="slider" aria-label="Сбросить прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="reset-keyboard">${icon('arrow')}</button></div><span class="sr-only" id="reset-keyboard">Переместите кнопку до конца вправо. С клавиатуры: стрелка вправо до 100 процентов, затем Enter.</span></section>`);
  document.querySelector('#reset-target')?.addEventListener('change',e=>{resetTarget=e.target.value;render();});
  document.querySelector('#reset-back').onclick=()=>{visit('settings');render();window.scrollTo(0,0);};
  const track=document.querySelector('.reset-slider'),handle=document.querySelector('.reset-handle');let start=null,value=0,dragged=false;

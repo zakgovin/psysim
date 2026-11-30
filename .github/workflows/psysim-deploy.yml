@@ -24,6 +24,8 @@ jobs:
         working-directory: Psychologist_Simulator_Codex_v99
         run: |
           npm run build
+          node tests/typography.test.mjs
+          node tests/choice-intent.test.mjs
           node tests/achievements.test.mjs
           node tests/playtest.test.mjs
           node tests/comparison.test.mjs

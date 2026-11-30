@@ -158,7 +158,8 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
 .shell:not(.novel) .workspace{display:flow-root}
 .shell:not(.novel) .screen-tools{float:inline-end;display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem .5rem}
 .section-heading{min-inline-size:min-content}
-.workspace>.receipt,.settings-page>h1:first-child{margin-block-start:0}
+.workspace>.receipt{margin-block-start:0;padding-block-start:max(.75rem,env(safe-area-inset-top))}
+.settings-page>h1:first-child{margin-block-start:0}
 @media(max-width:480px){
   .section-heading{gap:.35rem}
   .shell:not(.novel) .screen-tools{gap:.25rem;margin-inline-start:.25rem}

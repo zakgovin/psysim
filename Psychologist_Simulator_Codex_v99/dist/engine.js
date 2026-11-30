@@ -1,4 +1,4 @@
-import {cohort, concertCohort, closing} from './comparison.js?v=2ba55fff6cb4';
+import {cohort, concertCohort, closing} from './comparison.js?v=22d898099c4b';
 import {libraryNotes, librarySources} from './library-notes.js?v=0601708d4840';
 import veraWording from './vera-wording-updates.js';
 import confidentialityWording from './confidentiality-wording-updates.js';
@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=100a185671f3';
 import {matches} from './conditions.js';
-import story from './story.js?v=b55979fe0938';
+import story from './story.js?v=2dc9789571ef';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),

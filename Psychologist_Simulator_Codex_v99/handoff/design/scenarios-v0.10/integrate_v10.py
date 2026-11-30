@@ -8,7 +8,7 @@ d['nodes']=[g0];d['conditional_effects']=[]
 for name,b in bundles.items():
  d['nodes']+=b['nodes'];d['state_defaults_by_meeting'].update(b.get('defaults',b.get('state_defaults_by_meeting',{})))
  d['conditional_effects']+=b['conditional_effects'];d['ending_contract']['clients'][name]=b['ending_rule']
-for row in d['meetings']:row[3]='Черновик v0.10 · обучение и повторное ревью'
+for row in d['meetings']:row[3]='Черновик v0.10 — обучение и повторное ревью'
 d['version']='0.10';d['schema_version']='1.5';d['status']='revised_author_draft';d['date']='2026-11-12'
 d['revision_v10']={name:b.get('summary',[]) for name,b in bundles.items()}
 d['training_benefits']=[benefit for b in bundles.values() for benefit in b['training_benefits']]

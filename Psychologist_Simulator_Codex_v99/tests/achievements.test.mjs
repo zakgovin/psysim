@@ -61,7 +61,7 @@ for(const card of earned) {
   const request=()=>new Request(link);
   const page=await worker.fetch(request(),{});assert.equal(page.status,200);
   const markup=await page.text();
-  assert.ok(markup.includes('content="'+card.title+' · Симулятор психолога"'));
+  assert.ok(markup.includes('content="'+card.title+' — Симулятор психолога"'));
   assert.ok(markup.includes('/assets/achievements/'+card.id+'.jpg'));
   assert.ok(markup.includes(card.joke+' '+card.condition));
   assert.ok(!markup.includes('<p>'+card.metric));

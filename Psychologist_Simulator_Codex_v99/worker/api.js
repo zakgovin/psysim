@@ -153,7 +153,7 @@ function sharedAchievement(request,url) {
      (card.kind==='style' && used<2) || (card.kind!=='style' && used!==offered) ||
      (card.kind==='completion' && used!==card.max)) return new Response(null,{status:404});
   const escape=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const title=escape(card.title+' · Симулятор психолога'),condition=escape(card.condition),joke=escape(card.joke);
+  const title=escape(card.title+' — Симулятор психолога'),condition=escape(card.condition),joke=escape(card.joke);
   const base=new URL('.',url);
   const picture=card.image,absolutePicture=escape(new URL(picture,base).href);
   const address=escape(base.href+'?achievement='+id+'&used='+used+'&of='+offered+'&art='+shareArtVersion);

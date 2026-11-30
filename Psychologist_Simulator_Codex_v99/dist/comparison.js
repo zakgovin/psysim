@@ -112,10 +112,10 @@ function decisionTitle(node, choice, state) {
 function decisionMemory(node, choice, state, decisions) {
   if (node === 'M3-05' && state) {
     const reply = choice.dialogue.findLast(line => line.speaker === 'Марина' && matches(line.when, state));
-    if (reply) {
+    if (reply?.decisionSummary) {
       const intro = choice.id === 'correct' && state.m2_guarantee
         ? 'Вы взяли назад обещание, что её отказ поймут. ' : '';
-      return intro + 'Марина: ' + reply.text;
+      return intro + reply.decisionSummary;
     }
   }
   if (node === 'A3-18' && choice.id === 'delay' &&

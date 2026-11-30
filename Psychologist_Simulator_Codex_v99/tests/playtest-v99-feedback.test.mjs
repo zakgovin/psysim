@@ -10,7 +10,10 @@ for (const id of ['q02','q03','q07','q08','q10']) test(id+' — обратная
   const card = cards.find(c => c.node === 'M3-05');
   const spoken = lines.filter(l => l.source === 'M3-05/'+card.choice);
   const reply = spoken.findLast(l => l.speaker === 'Марина');
-  assert.ok(card.label.includes(reply.text));
+  assert.ok(reply.decisionSummary);
+  assert.ok(card.label.endsWith(reply.decisionSummary));
+  assert.ok(!card.label.includes('Марина:'));
+  if (reply.text.startsWith('Сказать, сколько')) assert.match(card.label,/сказать начальнику, сколько у неё уже работы/);
   assert.equal(card.label.includes('взяли назад обещание'), spoken.some(l => l.text.includes('зря {{пообещал')));
   const marina = clientOutcomes(save).find(o => o.meeting === 'M3');
   if (id === 'q02') {

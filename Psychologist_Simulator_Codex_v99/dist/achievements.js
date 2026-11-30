@@ -125,7 +125,7 @@ export function achievementURL(card,baseURL) {
   return url.href;
 }
 export async function shareAchievement(card,baseURL,platform,file) {
-  const url=achievementURL(card,baseURL),title=card.title+' · Симулятор психолога';
+  const url=achievementURL(card,baseURL),title=card.title+' — Симулятор психолога';
   const text=card.joke+'\n'+card.condition;
   const data={title,text,url};
   if(file && platform.share && platform.canShare) {

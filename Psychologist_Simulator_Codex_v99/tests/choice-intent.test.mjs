@@ -102,6 +102,22 @@ for (const [id,task] of [['no_task','none'],['optional','observe']]) {
   assert.equal(notebookHas(end,'M1-13R/'+id),true);
   assert.equal(start('M2',end.history).active.state.m1_task,task);
 }
+// A question about the vacancy can be voiced before Vera decides whether to leave.
+for (const [earlier,plan,expected] of [
+  ['information','consider_leaving','в другой редакции ответят на мой вопрос про работу с авторами'],
+  ['rule','not_ready','с кем хочу поговорить сначала'],
+  ['rule','current','что скажет моя руководительница'],
+  ['information','vacancy','что мне ответят в другой редакции']
+]) {
+  const path={'V3-01':'facts','V3-01B':earlier,'V3-03':'base','V3-04':plan,'V3-04A':'day','V3-05':'check'};
+  let game=walk(start('V3'),path,'V3-04A');
+  game=apply(game,{type:'choose',id:'day'});
+  while (game.active.node==='V3-04A') game=apply(game,{type:'next'});
+  const words=game.active.queue.map(line=>line.text).join(' ');
+  assert.equal(words.includes('Тот вопрос про авторов'),earlier==='information');
+  game=walk(game,path,'V3-06');
+  assert.ok(game.active.context.text.includes(expected),game.active.context.text);
+}
 const vera = walk(start('V3'),{},'V3-04');
 // The same scaling exercise either refines the list from V2 or starts a first question.
 for (const [seed,hasList] of [[1,false],[47,true]]) {
