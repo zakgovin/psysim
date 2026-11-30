@@ -244,3 +244,25 @@ assert.ok(!notebookHas(stoodBy,'A3-21/withdraw_opinion'));
 const resolved = walk(start('A2',{A1:sided}),{'A2-01E':'withdraw'}).history.A2;
 const clearEnd = walk(start('A3',{A1:sided,A2:resolved}),{},'A3-21');
 assert.ok(!choices(clearEnd).some(c=>c.id==='withdraw_opinion'));
+
+// When a player resumes at the old end of Anton's exchange, he still gets to answer the new question.
+const priorSupport = apply(walk(start('A1'),{},'A1-01'),{type:'choose',id:'support_now'});
+priorSupport.choiceRevision = 5;
+priorSupport.active.queue.splice(5,5,{speaker:'Психолог',text:'С братом вам бывает полегче. О чём вам сегодня важнее поговорить?'});
+priorSupport.active.index = priorSupport.active.queue.length-1;
+let support = migrate(priorSupport);
+assert.match(support.active.queue[support.active.index].text,/настроение/);
+while (support.active.node === 'A1-01') {
+  assert.ok(!notebookHas(support,'A1-01/support_now'));
+  support = apply(support,{type:'next'});
+}
+assert.ok(support.notebook.some(n=>n.source==='A1-01/support_now' && n.text.includes('таких мыслей не было')));
+
+// Old checkpoints on either side of the rule discussion remember only what had happened by then.
+const obstacle = walk(start('M1'),{'M1-06':'rule','M1-06R':'obstacle'},'M1-10');
+obstacle.choiceRevision = 5;
+for (const snapshot of [obstacle,...obstacle.sceneCheckpoints]) delete snapshot.active.state.terms_suggested;
+const resumedObstacle = migrate(obstacle);
+assert.equal(resumedObstacle.sceneCheckpoints.find(c=>c.active.node==='M1-06').active.state.terms_suggested,false);
+assert.equal(resumedObstacle.active.state.early_rule,false);
+assert.match(choices(resumedObstacle).find(c=>c.id==='terms').label,/Вернуться к идее/);

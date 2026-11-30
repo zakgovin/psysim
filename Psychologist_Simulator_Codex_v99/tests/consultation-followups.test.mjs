@@ -329,3 +329,50 @@ for (const ending of ['relationship','arrange']) {
   assert.ok(a3.lines['A3-22'].some(t=>t.startsWith('Хотите встретиться ещё?')));
   assert.ok(!a3.lines['A3-22'].some(t=>t.includes('Вы уже назвали')));
 }
+
+const ruleCases = [
+  {early:{'M1-06':'rule','M1-06R':'assign'}, label:/Выбрать просьбу/, opening:/Вы решили попробовать/},
+  {early:{'M1-06':'rule','M1-06R':'obstacle'}, label:/Вернуться к идее/, opening:/трудно переспросить/},
+  {early:{'M1-06':'fear'}, label:/Предложить уточнить/, opening:/сначала спросить, что нужно сделать/}
+];
+for (const {early,label,opening} of ruleCases) {
+  const visit = session('M1',{...early,'M1-10':'terms'});
+  assert.match(visit.labels['M1-10'].terms,label);
+  // One question and one answer regardless of how the earlier suggestion was received.
+  const turn = visit.lines['M1-10'].slice(-3);
+  assert.match(turn[0],opening);
+  assert.match(turn[1],/С коллегой проще/);
+  assert.equal(visit.state.terms_suggested,early['M1-06']==='rule');
+}
+
+for (const [familyStory,step] of [['weekend','first'],['house','apply']]) {
+  const M1 = session('M1',{'M1-07':familyStory}).state;
+  const m2 = session('M2',{'M2-X2':'cost','M2-04':'scale','M2-T-scale':step},{M1},['scaling']);
+  assert.equal(m2.lines['M2-03'].some(t=>t.includes('к маме принимать доставку')),familyStory==='weekend');
+  assert.match(m2.lines['M2-T-scale'][1],/Что именно надо успеть за эту смену/);
+  assert.match(m2.lines['M2-06'].join(' '),step==='first' ? /ещё не отправила, открою календарь/ : /когда сдавать свой материал/);
+}
+
+for (const [plan,closing] of [['work','reassure'],['home','reassure'],['none','reassure'],['work','uncertainty'],['none','uncertainty']]) {
+  const M2 = session('M2',{'M2-06':plan,'M2-07':closing}).state;
+  const {lines} = session('M3',{},{M2});
+  const earlier = lines['M3-00A'].some(t=>t.includes('меня поймут'));
+  assert.equal(earlier,plan!=='none' && closing==='reassure');
+  assert.equal(lines['M3-05'].some(t=>t.includes('в начале говорили')),earlier);
+  assert.equal(lines['M3-05'].some(t=>t.startsWith('Вы в прошлый раз сказали:')),plan==='none' && closing==='reassure');
+}
+
+const antonSupport = session('A1',{'A1-01':'support_now','A1-04':'respect','A1-05':'support','A1-05R':'correct'});
+const wellbeing = antonSupport.lines['A1-01'];
+const riskQuestion = wellbeing.findIndex(t=>t.includes('мысли о самоубийстве'));
+const moodQuestion = wellbeing.findIndex(t=>t.includes('обычно настроение'));
+assert.ok(moodQuestion >= 0 && riskQuestion > moodQuestion);
+assert.match(wellbeing[riskQuestion+1],/^Нет, таких мыслей не было/);
+assert.match(wellbeing.at(-1),/О Кирилле/);
+assert.match(antonSupport.lines['A1-05R'].at(-2),/яснее от этого не стало/);
+assert.match(antonSupport.lines['A1-05R'].at(-1),/сбивает с толку/);
+const hasRiskAnswer = visit => visit.game.notebook.some(n=>n.source==='A1-01/support_now' && n.text.includes('таких мыслей не было'));
+assert.ok(hasRiskAnswer(antonSupport));
+assert.equal(hasRiskAnswer(session('A1',{'A1-01':'boundary'})),false);
+assert.match(repairedAdvice.lines['A2-05C'].at(-2),/он сам решит/);
+assert.match(repairedAdvice.lines['A2-05C'].at(-1),/ничего не требовать в ответ/);

@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=ac7e0680a169';
+import story from './story.js?v=e365b1dd3736';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -58,7 +58,7 @@ export function speakerName(speaker, save) {
   return name === client ? 'Вы (' + name + ')' : name;
 }
 export function form(text,gender) {return text.replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g,(_,m,f)=>gender==='female'?f:m);}
-export function fresh() {return {format:1,choiceRevision:5,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
+export function fresh() {return {format:1,choiceRevision:6,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
 function appointmentNotes(){return ['M1-00','A1-00','V1-00'].flatMap(id=>(nodes[id].notebook||[]).map(text=>({client:id[0],meeting:id[0]+'0',source:'appointment',text})));}
 // Refresh just the currently displayed V2 block without replaying decisions or granting notes twice.
 function refreshVeraMeeting(active) {
@@ -335,8 +335,13 @@ function restoreConsultationExamples(save) {
 
 // Rehydrate the turn being read; completed choices and past notebook entries stay as played.
 function refreshCounsellingDialogue(save) {
-  const changed = new Set(['M1-08/separate','M3-X3','A3-22','M2-04/exceptions','A2-07',
-    'M2-X3/conditions','M3-03/check','V2-K-V']);
+  const changed = new Set(['M1-10/terms','M2-03','M2-T-scale','M2-06','M3-05',
+    'A1-01/support_now','A1-05R/correct','A2-05C/apology','V3-07D']);
+  const ruleIndex = save.notebook.findIndex(note => note.source === 'M1-06/rule');
+  if (save.choiceRevision < 5) {
+    for (const source of ['M1-08/separate','M3-X3','A3-22','M2-04/exceptions','A2-07',
+      'M2-X3/conditions','M3-03/check','V2-K-V']) changed.add(source);
+  }
   if (save.choiceRevision === 3) {
     for (const source of ['M1-01C/doubt','M1-04B','M2-X1',
       'M2-T-exceptions','M2-T-exceptions/conditions','M2-T-exceptions/direct','M2-R-exceptions/check',
@@ -348,10 +353,12 @@ function refreshCounsellingDialogue(save) {
       'V3-03O/check','V3-07','V3-07V']) changed.add(source);
   }
   for (const snapshot of [save,...save.sceneCheckpoints]) {
+    const termsSuggested = ruleIndex >= 0 && ruleIndex < (snapshot.notebookLength ?? save.notebook.length);
     // Before revision 4 the exceptions course always used the courier.
     if (snapshot.history?.M2) snapshot.history.M2.work_exception_used ??= false;
     const a = snapshot.active;
     if (!a) continue;
+    if (a.meeting === 'M1') a.state.terms_suggested ??= termsSuggested;
     if (a.meeting === 'M2') a.state.work_exception_used ??= false;
     if (a.meeting === 'M3') a.state.m2_work_exception_used ??= false;
     const source = a.phase === 'dialogue' ? a.node+'/'+a.pending : a.node;
@@ -366,8 +373,9 @@ function refreshCounsellingDialogue(save) {
     }
     const old = a.queue[a.index];
     const same = visible.findIndex(line=>line.speaker===old?.speaker && line.text===old.text);
-    // The earlier question introduced a different example. Start this exchange at its new prompt.
-    if (same >= 0) a.index = same;
+    // A resumed player must hear Anton’s added exchange before his answer goes in the notebook.
+    if (source === 'A1-01/support_now' && a.queue.length < visible.length && a.index >= 5) a.index = 5;
+    else if (same >= 0) a.index = same;
     else if (source === 'M2-04/exceptions') a.index = 0;
     else a.index = Math.min(a.index,visible.length-1);
     a.queue = visible;
@@ -375,7 +383,7 @@ function refreshCounsellingDialogue(save) {
       a.queuedNotes = [...block.notebook,...conditionalNotes(block,a.state)];
     }
   }
-  save.choiceRevision = 5;
+  save.choiceRevision = 6;
 }
 
 function restoreContactNote(save) {
@@ -519,7 +527,7 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
   if (!s.choiceRevision) refreshChoiceRevision(s);
   if (s.choiceRevision === 1) refreshSavedDialogue(s);
   if (s.choiceRevision === 2) restoreConsultationExamples(s);
-  if (s.choiceRevision === 3 || s.choiceRevision === 4) refreshCounsellingDialogue(s);
+  if (s.choiceRevision >= 3 && s.choiceRevision < 6) refreshCounsellingDialogue(s);
   restoreContactNote(s);
   for (const active of [s.active,...s.sceneCheckpoints.map(cp=>cp.active)]) {
     if (active?.node==='A3-21' && active.phase==='choice') {
