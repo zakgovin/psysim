@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=e365b1dd3736';
+import story from './story.js?v=162826ebc2a6';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -58,7 +58,7 @@ export function speakerName(speaker, save) {
   return name === client ? 'Вы (' + name + ')' : name;
 }
 export function form(text,gender) {return text.replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g,(_,m,f)=>gender==='female'?f:m);}
-export function fresh() {return {format:1,choiceRevision:6,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
+export function fresh() {return {format:1,choiceRevision:7,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
 function appointmentNotes(){return ['M1-00','A1-00','V1-00'].flatMap(id=>(nodes[id].notebook||[]).map(text=>({client:id[0],meeting:id[0]+'0',source:'appointment',text})));}
 // Refresh just the currently displayed V2 block without replaying decisions or granting notes twice.
 function refreshVeraMeeting(active) {
@@ -335,8 +335,11 @@ function restoreConsultationExamples(save) {
 
 // Rehydrate the turn being read; completed choices and past notebook entries stay as played.
 function refreshCounsellingDialogue(save) {
-  const changed = new Set(['M1-10/terms','M2-03','M2-T-scale','M2-06','M3-05',
-    'A1-01/support_now','A1-05R/correct','A2-05C/apology','V3-07D']);
+  const changed = new Set(['M3-00A','A3-18']);
+  if (save.choiceRevision < 6) {
+    for (const source of ['M1-10/terms','M2-03','M2-T-scale','M2-06','M3-05',
+      'A1-01/support_now','A1-05R/correct','A2-05C/apology','V3-07D']) changed.add(source);
+  }
   const ruleIndex = save.notebook.findIndex(note => note.source === 'M1-06/rule');
   if (save.choiceRevision < 5) {
     for (const source of ['M1-08/separate','M3-X3','A3-22','M2-04/exceptions','A2-07',
@@ -345,7 +348,7 @@ function refreshCounsellingDialogue(save) {
   if (save.choiceRevision === 3) {
     for (const source of ['M1-01C/doubt','M1-04B','M2-X1',
       'M2-T-exceptions','M2-T-exceptions/conditions','M2-T-exceptions/direct','M2-R-exceptions/check',
-      'M2-R-exceptions/continue','M2-06/anchor','M2-08','M3-00A','M3-01/continue','M3-01R/ask',
+      'M2-R-exceptions/continue','M2-06/anchor','M2-08','M3-01/continue','M3-01R/ask',
       'M3-R-observation/check','M3-X4','A1-10/meaning','A2-01','A2-02T','A2-03','A2-03/kitchen',
       'A2-06B','A2-06B/request','A2-06B/trained_ambivalence','A2-06B/trained_observation',
       'A2-06B/trained_scaling','A3-12','A3-13O/ask','A3-14X/revisit_draft','A3-20/relationship',
@@ -379,11 +382,11 @@ function refreshCounsellingDialogue(save) {
     else if (source === 'M2-04/exceptions') a.index = 0;
     else a.index = Math.min(a.index,visible.length-1);
     a.queue = visible;
-    if (a.phase === 'lines' && ['M3-X3','M3-X4','A2-03'].includes(a.node)) {
+    if (a.phase === 'lines' && ['M3-00A','M3-X3','M3-X4','A2-03'].includes(a.node)) {
       a.queuedNotes = [...block.notebook,...conditionalNotes(block,a.state)];
     }
   }
-  save.choiceRevision = 6;
+  save.choiceRevision = 7;
 }
 
 function restoreContactNote(save) {
@@ -527,7 +530,7 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
   if (!s.choiceRevision) refreshChoiceRevision(s);
   if (s.choiceRevision === 1) refreshSavedDialogue(s);
   if (s.choiceRevision === 2) restoreConsultationExamples(s);
-  if (s.choiceRevision >= 3 && s.choiceRevision < 6) refreshCounsellingDialogue(s);
+  if (s.choiceRevision >= 3 && s.choiceRevision < 7) refreshCounsellingDialogue(s);
   restoreContactNote(s);
   for (const active of [s.active,...s.sceneCheckpoints.map(cp=>cp.active)]) {
     if (active?.node==='A3-21' && active.phase==='choice') {

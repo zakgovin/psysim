@@ -376,3 +376,54 @@ assert.ok(hasRiskAnswer(antonSupport));
 assert.equal(hasRiskAnswer(session('A1',{'A1-01':'boundary'})),false);
 assert.match(repairedAdvice.lines['A2-05C'].at(-2),/он сам решит/);
 assert.match(repairedAdvice.lines['A2-05C'].at(-1),/ничего не требовать в ответ/);
+
+// A course objection carried into M3 recalls the actual suggestion. The therapist answers
+// before asking about the week, even when the new episode concerns a different person.
+const marinaObjections = [
+  ['values','M2-04','values','work',/ставить отдых на первое место/,/решать сами/,/отдых на первое место/],
+  ['scaling','M2-04','scale','none',/дошла ли я до пяти/,/Отчитываться за пятёрку/,/за пятёрку/],
+  ['exceptions','M2-04','exceptions','work',/коллеге я смогла сказать/,/начальнику вам труднее/,/часть таблицы/],
+  ['ambivalence','M2-X3','ambivalence','home',/ради новых пособий/,/подмену с новым проектом/,/новыми пособиями/],
+  ['episodes','M2-X2','episodes','work',/ответить начальнику так же, как коллеге/,/надо было узнать/,/ответить начальнику так же/],
+  ['observation','M2-02','observation','none',/я услышала упрёк/,/сами услышали его вопрос/,/упрёк в вопросе Ильи/]
+];
+for (const [course,gate,pick,plan,concern,reply,note] of marinaObjections) {
+  const M2 = session('M2',{[gate]:pick,['M2-T-'+pick]:'direct',['M2-R-'+course]:'continue','M2-06':plan},{},[course]).state;
+  assert.ok(M2.course_unresolved);
+  const {lines,game} = session('M3',{},{M2});
+  const recorded = game.notebook.filter(n=>n.source==='M3-00A');
+  assert.match(recorded.at(-1).text,note);
+  assert.ok(recorded.every(n=>!n.text.includes('осталось без ответа')));
+  assert.match(lines['M3-00A'].at(-2),concern);
+  assert.match(lines['M3-00A'].at(-1),reply);
+  const next = {work:/начальник/,home:/ужином/,none:/расписание/};
+  assert.match(lines['M3-01'][0],next[plan]);
+}
+
+// Keep the earlier, still-open issue distinct from a later suggestion that was withdrawn.
+for (const review of ['check','continue']) {
+  const M2 = session('M2',{'M2-X3':'ambivalence','M2-T-ambivalence':'direct','M2-R-ambivalence':'continue',
+    'M2-04':'values','M2-T-values':'direct','M2-R-values':review},{},['ambivalence','values']).state;
+  const opening = session('M3',{},{M2}).lines['M3-00A'];
+  assert.equal(opening.some(t=>t.includes('ставить отдых на первое место')),review==='continue');
+  assert.equal(opening.some(t=>t.includes('ради новых пособий')),review==='check');
+}
+const m2Repaired = session('M2',{'M2-04':'values','M2-T-values':'direct','M2-R-values':'check'},{},['values']).state;
+assert.match(session('M3',{},{M2:m2Repaired}).lines['M3-00A'].at(-1),/остановились и разобрались/);
+
+// Buying the course or comparing an earlier call is insufficient. Anton has to rehearse both answers.
+for (const earlyComparison of [false,true]) {
+  const early = earlyComparison ? {'A3-13':'episodes','A3-13E':'expect'} : {'A3-13':'name'};
+  for (const late of ['episodes','logistics']) {
+    const {lines,state} = session('A3',{...early,'A3-17':late},{},['episodes']);
+    assert.equal(state.separate_answers,late==='episodes');
+    if (late==='episodes') {
+      assert.match(lines['A3-17'].at(-1),earlyComparison ? /про концерт мне жаль/ : /Я бы с радостью/);
+      assert.match(lines['A3-18'][0],/уже подобрали слова/);
+      assert.match(lines['A3-18'][1],/Про смену я ему сегодня скажу.*Боюсь, опять начну оправдываться/);
+    } else {
+      assert.match(lines['A3-18'][0],/Что из этого вы готовы сказать/);
+      assert.match(lines['A3-18'][1],/Я бы начал так/);
+    }
+  }
+}

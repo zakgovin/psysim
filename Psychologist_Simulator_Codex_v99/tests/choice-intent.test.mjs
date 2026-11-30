@@ -266,3 +266,24 @@ const resumedObstacle = migrate(obstacle);
 assert.equal(resumedObstacle.sceneCheckpoints.find(c=>c.active.node==='M1-06').active.state.terms_suggested,false);
 assert.equal(resumedObstacle.active.state.early_rule,false);
 assert.match(choices(resumedObstacle).find(c=>c.id==='terms').label,/Вернуться к идее/);
+
+// A revision-six save may already be displaying Marina's former objection with its notebook entry queued.
+const M2WithAdvice = walk(start('M2',{},['values']),{'M2-04':'values','M2-T-values':'direct','M2-R-values':'continue'}).history.M2;
+const opening = enterNode(start('M3',{M2:M2WithAdvice}),'M3-00A');
+const oldOpening = structuredClone(opening);
+oldOpening.choiceRevision = 6;
+for (const snapshot of [oldOpening,oldOpening.sceneCheckpoints.at(-1)]) {
+  const active = snapshot.active;
+  active.queue.splice(-2,2,{speaker:'Марина',text:'Не хочу, чтобы способ стал ещё одним правилом.'});
+  active.queuedNotes[active.queuedNotes.length-1] = 'Возражение Марины осталось без ответа.';
+}
+oldOpening.active.index = oldOpening.active.queue.length-1;
+let resumed = migrate(oldOpening);
+assert.deepEqual(resumed.sceneCheckpoints.at(-1),opening.sceneCheckpoints.at(-1));
+assert.match(resumed.active.queue[resumed.active.index].text,/отдых на первое место/);
+resumed = apply(resumed,{type:'next'});
+assert.equal(resumed.active.queue[resumed.active.index].speaker,'Психолог');
+assert.ok(!notebookHas(resumed,'M3-00A'));
+resumed = apply(resumed,{type:'next'});
+assert.ok(resumed.notebook.some(n=>n.source==='M3-00A' && n.text.includes('ставить отдых на первое место')));
+assert.ok(resumed.notebook.every(n=>n.text!=='Возражение Марины осталось без ответа.'));
