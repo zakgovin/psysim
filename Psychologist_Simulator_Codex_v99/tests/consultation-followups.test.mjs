@@ -265,7 +265,10 @@ for (const separate of ['exception','fear']) {
   const m2 = session('M2',{'M2-X2':'contrast','M2-04':'exceptions','M2-T-exceptions':'apply','M2-R-exceptions':'check','M2-06':'anchor'},{M1:first.state},['exceptions']);
   assert.ok(m2.state.work_exception_used);
   const example = m2.lines['M2-04'].join(' ');
-  assert.match(example,separate === 'exception' ? /Только завтра/ : /В четверг вы сказали коллеге/);
+  assert.match(example,/В четверг вы сразу сказали коллеге, что проверите только цифры/);
+  assert.ok(!example.includes('Только завтра'));
+  assert.match(m2.labels['M2-04'].exceptions,/проверить только цифры/);
+  assert.match(m2.game.notebook.find(n=>n.source==='M2-04/exceptions').text,/до срока сдачи своего материала/);
   assert.ok(!m2.game.notebook.some(n => n.meeting === 'M2' && /курьер/i.test(n.text)));
   assert.ok(m2.lines['M2-08'].some(t => t.includes('хватит ли сил')));
   assert.ok(m2.game.notebook.some(n => n.source === 'M2-06/anchor' && n.text.includes('хватит ли ей сил')));
@@ -292,4 +295,37 @@ for (const kind of ['quality','sequence']) {
   const slides = session('V2',{'V2-03A':kind,'V2-03B':'criteria','V2-05':'check'});
   assert.equal(slides.labels['V2-03B'].criteria.includes('уже были готовы'),kind==='quality');
   assert.equal(slides.labels['V2-05'].check.includes('просьбу выступить'),kind==='quality');
+}
+
+// Even when the extra course bypasses the question about the cost, Marina has told the Thursday story.
+const episodesFirst = session('M2',{'M2-X2':'episodes','M2-04':'exceptions'},{},['episodes','exceptions']);
+assert.ok(episodesFirst.lines['M2-X1'].some(t=>t.includes('могу проверить цифры')));
+assert.ok(episodesFirst.lines['M2-04'].some(t=>t.startsWith('В четверг')));
+assert.ok(episodesFirst.state.work_exception_used);
+
+for (const recalled of [true,false]) {
+  const chosen = recalled ? {'M1-02':'wellbeing','M1-03B':'feeling'} : {'M1-02':'attempt'};
+  const first = session('M1',{...chosen,'M1-08':'separate'});
+  assert.ok(first.lines['M1-05'].some(t=>t.includes('коллега, редактор')));
+  assert.match(first.lines['M1-08'].at(-1),/Коллега просил только проверить цифры/);
+  for (const pick of ['chain','practical']) {
+    const third = session('M3',{'M3-X2':pick},{M1:first.state});
+    const scene = third.lines['M3-X3'];
+    assert.equal(scene.filter(t=>/спокойно дочита(?:ть|ла) материал/.test(t)).length,1);
+    assert.equal(scene.some(t=>t.includes('Если бы мама сразу написала')), !recalled);
+    const notes = third.game.notebook.filter(n=>n.source==='M3-X3').map(n=>n.text);
+    assert.equal(notes.some(t=>t.includes('если бы мама сразу ответила')), !recalled);
+    assert.equal(notes.some(t=>t.includes('продолжала смотреть в телефон')), recalled);
+  }
+}
+
+const repairedAdvice = session('A2',{'A2-05':'contact','A2-05C':'apology','A2-06':'none'},{A1:retained.state});
+assert.equal(repairedAdvice.labels['A2-05C'].apology,'Взять назад совет об ответном извинении');
+assert.ok(repairedAdvice.lines['A2-05C'].some(t=>t.includes('Беру этот совет обратно')));
+assert.match(repairedAdvice.lines['A2-06'].at(-1),/Я бы взял паузу/);
+assert.match(repairedAdvice.lines['A2-07'][0],/^А когда мы в следующий раз/);
+for (const ending of ['relationship','arrange']) {
+  const a3 = session('A3',{'A3-20':ending});
+  assert.ok(a3.lines['A3-22'].some(t=>t.startsWith('Хотите встретиться ещё?')));
+  assert.ok(!a3.lines['A3-22'].some(t=>t.includes('Вы уже назвали')));
 }
