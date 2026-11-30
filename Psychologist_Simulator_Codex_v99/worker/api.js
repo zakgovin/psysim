@@ -145,32 +145,39 @@ async function recordFeedback(db,f) {
     .bind(f.id,f.version,f.run,f.completed,f.kind,f.purchase,f.reason,f.detail,f.review,f.location,f.context,Number(f.testRun),f.run).run();
 }
 
-function sharedAchievement(request,url,basePath,id,legacy=false) {
+function sharedAchievement(request,url,basePath,slug,legacy=false) {
+  const [id,...parts]=slug.split('/');
   const card=Object.hasOwn(shareCards,id) && shareCards[id];
-  if (!card) return new Response(null,{status:404});
-  if (legacy) {
-    const used=Number(url.searchParams.get('used')),offered=Number(url.searchParams.get('of'));
+  if (!card || (legacy && parts.length)) return new Response(null,{status:404});
+  let result='';
+  if (legacy || parts.length) {
+    if (!legacy && (parts.length!==1 || !/^\d{1,2}-\d{1,2}$/.test(parts[0]))) return new Response(null,{status:404});
+    const [used,offered]=legacy ? ['used','of'].map(k=>Number(url.searchParams.get(k))) : parts[0].split('-').map(Number);
     if (!Number.isInteger(used) || !Number.isInteger(offered) || used<1 || used>offered || offered>card.max ||
         (card.kind==='style' && used<2) || (card.kind!=='style' && used!==offered) ||
         (card.kind==='completion' && used!==card.max)) return new Response(null,{status:404});
+    result=used+'-'+offered;
   }
   const escape=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const base=new URL(basePath,url), address=escape(new URL('a/'+card.id,base).href);
+  const base=new URL(basePath,url), address=escape(new URL('a/'+card.id+(result?'/'+result:''),base).href);
   const image=escape(new URL(card.image,base).href), title=escape(card.title), joke=escape(card.joke);
+  const tally=result ? result.replace('-',' из ') : '';
+  const count=tally ? (card.kind==='style'?'Таких встреч':card.kind==='skill'?'Применений приёма':'Пройдено встреч')+' — '+tally+'.' : '';
+  const description=escape([card.earned,count,card.invite].filter(Boolean).join(' '));
   const previewTitle='Достижение «'+title+'»';
   const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title} — Симулятор психолога</title><meta name="description" content="${joke}"><link rel="canonical" href="${address}">
+  <title>${title} — Симулятор психолога</title><meta name="description" content="${description}"><link rel="canonical" href="${address}">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Симулятор психолога">
-  <meta property="og:title" content="${previewTitle}"><meta property="og:description" content="${joke}">
+  <meta property="og:title" content="${previewTitle}"><meta property="og:description" content="${description}">
   <meta property="og:url" content="${address}"><meta property="og:image" content="${image}">
-  <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="420"><meta property="og:image:height" content="420">
-  <meta property="og:image:alt" content="${title}"><meta name="twitter:card" content="summary">
+  <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${title}. ${joke}"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="${escape(base.pathname+shareCSS)}"></head>
   <body><main class="share-landing">
     <article class="shared-award" aria-labelledby="award-title">
       <img class="shared-art" src="${escape(base.pathname)}assets/achievements/thumbs/${card.id}.webp" width="420" height="420" alt="">
       <header class="shared-heading"><p>Достижение в игре «Симулятор психолога»</p><h1 id="award-title">${title}</h1></header>
-      <div class="shared-copy"><p class="shared-quote">${joke}</p><p class="shared-condition">${escape(card.condition)}</p></div>
+      <div class="shared-copy"><p class="shared-quote">${joke}</p><p class="shared-condition">${escape(card.condition)}</p>${count ? `<p class="shared-tally">${escape(count)}</p>` : ''}</div>
       <a class="primary shared-play" href="${escape(base.pathname)}">Перейти к игре <span aria-hidden="true">→</span></a>
     </article></main></body></html>`;
   return new Response(request.method==='HEAD'?null:page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});

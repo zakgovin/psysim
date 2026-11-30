@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {apply,fresh,DATA} from '../dist/engine.js';
-import {achievementCatalogue,earnedAchievements,achievementURL,shareAchievement} from '../dist/achievements.js';
+import {achievementCatalogue,earnedAchievements,achievementURL,shareAchievement,shareIntro} from '../dist/achievements.js';
 import '../scripts/build.mjs';
 const {default:worker}=await import('../dist/server/index.js');
 const catalogue=achievementCatalogue(DATA);
@@ -63,7 +63,8 @@ for(const card of catalogue) {
   const markup=await page.text();
   assert.ok(markup.includes('property="og:title" content="Достижение «'+card.title+'»"'));
   assert.ok(markup.includes('/assets/achievements/'+card.id+'.jpg'));
-  assert.ok(markup.includes('property="og:description" content="'+card.joke+'"'));
+  assert.ok(markup.includes('property="og:description" content="'+card.earned+' '+card.invite+'"'));
+  assert.ok(markup.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(markup.includes('<h1 id="award-title">'+card.title+'</h1>'));
   assert.ok(markup.includes('<p class="shared-condition">'+card.condition+'</p>'));
   assert.ok(!markup.includes('download') && !markup.includes('Сохранить картинку'));
@@ -71,15 +72,21 @@ for(const card of catalogue) {
   assert.ok(markup.includes('href="/"'));assert.ok(!markup.includes(result.profile.name));
   assert.ok(!link.includes(result.comparison.run));assert.ok(!markup.includes('app.js'));
 }
+const tuesday=catalogue.find(card=>card.id==='one-example');
+assert.deepEqual(tuesday.joke.split('\n'),['— У меня так каждый день.','— Тогда вторник подойдёт?']);
 const origin='https://fixture.example';
+for (const slug of ['one-example/0-9','one-example/4-3','one-example/4-9/more','skill-scaling/1-2']) {
+  assert.equal((await worker.fetch(new Request(origin+'/a/'+slug),{})).status,404);
+}
 const site = origin+'/psysim/';
 const mounted = {BASE_PATH:'/psysim/'};
 const mountedLink = achievementURL(scale,site+'index.html?old=yes');
-assert.equal(mountedLink,site+'a/'+scale.id);
+assert.equal(mountedLink,site+'a/'+scale.id+'/'+scale.used+'-'+scale.offered);
 const mountedPage = await worker.fetch(new Request(mountedLink),mounted);
 assert.equal(mountedPage.status,200);
 const mountedHTML = await mountedPage.text();
 assert.ok(mountedHTML.includes('href="/psysim/"'));
+assert.ok(mountedHTML.includes('Применений приёма — '+scale.used+' из '+scale.offered+'.'));
 assert.ok(mountedHTML.includes('content="'+site+'assets/achievements/'+scale.id+'.jpg'));
 assert.ok(mountedHTML.includes('property="og:url" content="'+mountedLink+'"'));
 assert.ok(mountedHTML.includes('rel="stylesheet" href="/psysim/style.css?v='));
@@ -99,9 +106,9 @@ for(const query of ['achievement=unknown','achievement=skill-scaling&used=1&of=2
 assert.equal((await worker.fetch(new Request(achievementURL(scale,origin),{method:'HEAD'}),{})).body,null);
 let payload,clipboardCalls=0;
 assert.equal(await shareAchievement(scale,origin,{share:async v=>{payload=v;},canShare:()=>true}),'shared');
-assert.deepEqual(payload,{url:achievementURL(scale,origin)});
+assert.deepEqual(payload,{text:shareIntro,url:achievementURL(scale,origin)});
 assert.equal(await shareAchievement(single,origin,{share:async v=>{payload=v;}}),'shared');
-assert.deepEqual(payload,{url:achievementURL(single,origin)});
+assert.deepEqual(payload,{text:shareIntro,url:achievementURL(single,origin)});
 assert.equal(await shareAchievement(single,origin,{share(){throw new DOMException('cancel','AbortError');},clipboard:{writeText(){clipboardCalls++;}}}),'cancelled');
 assert.equal(clipboardCalls,0);
 assert.equal(await shareAchievement(scale,origin,{clipboard:{writeText(s){assert.equal(s,achievementURL(scale,origin));}}}),'copied');

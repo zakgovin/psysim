@@ -1,4 +1,4 @@
-import {earnedAchievements,achievementURL,shareAchievement} from './achievements.js?v=739b70ff34ac';
+import {earnedAchievements,achievementURL,shareAchievement,shareIntro} from './achievements.js?v=33067903550b';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
@@ -340,8 +340,8 @@ function shareWidget(card) {
   const url=achievementURL(card,document.baseURI);
   const links=[
     ['ВКонтакте','https://vk.com/share.php?'+new URLSearchParams({url})],
-    ['Telegram','https://t.me/share/url?'+new URLSearchParams({url})],
-    ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:url})]
+    ['Telegram','https://t.me/share/url?'+new URLSearchParams({url,text:shareIntro})],
+    ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:shareIntro+'\n'+url})]
   ];
   return `<details class="share-widget"><summary>Поделиться</summary><div class="share-targets">
     ${links.map(([name,address])=>`<a class="secondary" target="_blank" rel="noopener noreferrer" href="${esc(address)}">${name}</a>`).join('')}
@@ -351,7 +351,7 @@ function shareWidget(card) {
 }
 function achievementList(cards) {
   return `<section class="final-achievements" aria-labelledby="achievements-title"><h2 id="achievements-title" tabindex="-1">Достижения</h2>
-    <ul class="award-list">${cards.map(card=>`<li class="earned-card">
+    <ul class="award-list">${cards.map(card=>`<li class="earned-card${card.joke.includes('\n')?' has-dialogue':''}">
       <img class="award-art" src="./assets/achievements/thumbs/${esc(card.id)}.webp" width="144" height="144" alt="" loading="lazy">
       <div class="award-copy"><h3>${esc(card.title)}</h3><p class="achievement-comment">${esc(card.joke)}</p>
       <p class="award-condition">${esc(card.condition)}</p></div>${shareWidget(card)}</li>`).join('')}</ul></section>`;
@@ -413,12 +413,12 @@ function finalScreen(){
   }
   shell(`<div class="final-page">
     <div class="result-summary">
-      <p class="result-score"><strong>${outcomes.filter(c=>c.achieved).length}</strong> <span>из 3 клиентов</span></p>
-      <p class="result-caption">Со сколькими клиентами удалось разобраться в трудности и выбрать цель дальнейшей работы?</p>
+      <p class="result-caption">Клиенты с согласованной целью</p>
+      <p class="result-score"><strong>${outcomes.filter(c=>c.achieved).length}</strong> <span>из 3</span></p>
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
-    <nav class="result-links" aria-label="Разделы итогов"><span class="result-nav-label" aria-hidden="true">Разделы итогов</span><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a></div></nav>
+    <nav class="result-links" aria-label="Навигация по итогам"><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a></div></nav>
     <section aria-labelledby="clients-title"><h2 id="clients-title" tabindex="-1">Клиенты</h2>
       <div class="outcomes-grid">${outcomes.map(outcomeCard).join('')}</div></section>
     ${achievementList(cards)}
