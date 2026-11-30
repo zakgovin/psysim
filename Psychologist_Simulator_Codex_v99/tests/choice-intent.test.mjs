@@ -139,4 +139,56 @@ for (const [id,expected] of [['leave',true],['consider_leaving',false]]) {
   while (selected.active.node === 'V3-04') selected = apply(selected,{type:'next'});
   assert.equal(selected.active.state.plan === 'imposed_leave',expected);
 }
+function enterNode(game, node, decisions = {}) {
+  while (game.active && game.active.node !== node) {
+    const active = game.active;
+    const action = active.phase === 'choice'
+      ? {type:'choose', id:decisions[active.node] ?? active.options[0]}
+      : {type:'next'};
+    game = apply(game,action);
+  }
+  assert.equal(game.active?.node,node);
+  return game;
+}
+
+// Marina can disclose automatic agreement with or without a prior daily log.
+for (const [seed, disclosure, dailyLog] of [[57,true,true],[37,true,false],[3,false,false]]) {
+  const {stages} = fixtures.find(run => run.seed === seed);
+  const history = Object.fromEntries(stages.slice(0,6).map(s => [s.meeting,s.state]));
+  const meeting = enterNode(start('M3',history),'M3-00A',{'M3-00D':'discuss'});
+  const lines = meeting.active.queue;
+  const signal = lines.findIndex(line => line.text.includes('и зачем я согласилась'));
+  assert.equal(signal >= 0,disclosure);
+  assert.equal(lines.some(line => line.text.includes('записывать дела каждый день')),dailyLog);
+  assert.equal(lines.some(line => line.text.includes('я дам вам время')),disclosure);
+  if (disclosure) {
+    assert.deepEqual(lines.slice(signal+1,signal+4).map(line => line.speaker),['Психолог','Марина','Психолог']);
+    assert.match(lines[signal+1].text,dailyLog ? /записывать дела/ : /удобнее отвечать/);
+  }
+}
+
+// Each concern deferred by Vera has a specific closing promise and is resumed in V3.
+for (const [flag,topic,anchor] of [
+  ['emotion_misread','emotion',/замолчали/],
+  ['comparison_flattened','comparison',/работы над текстом/],
+  ['pressure','pressure',/тороплю вас/],
+  ['values_imposed','values',/занять эту должность/],
+  ['exception_mismatch','exception',/текст для другой редакции/],
+  ['metric_pressure','number',/восьми баллов/],
+  ['intellectual_pressure','explanations',/объяснения за отговорки/],
+  ['closing_deferred','sending',/отправленного отклика/]
+]) {
+  const V1 = {...DATA.state_defaults_by_meeting.V1,[flag]:true};
+  for (const ending of ['retain','withdraw']) {
+    const decisions = {'V2-01':'move','V2-03':'interpret','V2-07':ending};
+    const last = enterNode(start('V2',{V1}),'V2-09',decisions);
+    const lines = last.active.queue;
+    assert.equal(last.active.state.pending_topic,topic);
+    assert.match(lines[0].text,anchor);
+    assert.equal(lines.some(line => line.text.includes('о руководительнице тоже')),ending === 'retain');
+    const end = walk(last);
+    const next = enterNode(start('V3',end.history),'V3-00R');
+    assert.ok(next.active.queue.some(line => line.when?.v2_pending_topic === topic),topic);
+  }
+}
 console.log('Intent, notebook, migrated checkpoints and carried agreements verified for all three clients.');

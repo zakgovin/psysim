@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=100a185671f3';
 import {matches} from './conditions.js';
-import story from './story.js?v=2dc9789571ef';
+import story from './story.js?v=569154ffbdbb';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -639,7 +639,7 @@ const finalDetails = {
   marina:{meeting:'M3', success:'Марина заметила, когда соглашается из страха подвести, и выбрала, что хочет делать иначе.', gaps:{
     pressure_pending:'Марина всё ещё не согласна с советом вернуться к прежнему порядку. Она хочет подумать, готова ли дальше обсуждать это с вами.', old_doubt_pending:'К вопросу о том, чего Марина ждёт от встреч, вы вернулись перед прощанием. Она взяла время подумать, хочет ли продолжать работу.', guarantee_pending:'Марину по-прежнему тревожит обещание, что другие поймут её отказ.', understanding:'Марина пока не уверена, что в момент просьбы сможет отличить собственное желание помочь от страха подвести человека.', goal:'Марина пока не выбрала свой ориентир на следующую неделю.'}},
   anton:{meeting:'A3', success:'Антон связал требования к сыну со страхом потерять близость и выбрал, что готов сказать Кириллу сам.', gaps:{
-    ethics_open:'Антон по-прежнему готов ссылаться на мнение психолога в разговоре с Ольгой.', guarantee_open:'Антон всё ещё рассчитывает на обещанный результат в отношениях с сыном.', pressure_open:'Осталось ожидание, что Кирилл обязан ответить отцу взаимностью.', understanding:'Вы не успели вместе проверить, чего Антон ждёт от сына, когда предлагает помощь.', goal:'Дальнейшую цель своих встреч Антон пока не сформулировал.', support_ready:'Не успели разобрать на конкретном случае, как Антон может предложить помощь и оставить решение сыну.'}},
+    ethics_open:'Антон по-прежнему готов ссылаться на мнение психолога в разговоре с Ольгой.', guarantee_open:'Антон всё ещё рассчитывает на обещанный результат в отношениях с сыном.', pressure_open:'Осталось ожидание, что Кирилл обязан ответить отцу взаимностью.', understanding:'Антону пока трудно отделить то, чего он сам ждёт от Кирилла, от того, о чём сын его просит.', goal:'Дальнейшую цель своих встреч Антон пока не сформулировал.', support_ready:'Не успели разобрать на конкретном случае, как Антон может предложить помощь и оставить решение сыну.'}},
   vera:{meeting:'V3', success:'Вера разобралась, когда подготовка помогает выбрать работу, а когда позволяет отложить возможный отказ. Она определила, что хочет выяснить дальше.', gaps:{
     pressure_unrepaired:'Вера не согласилась с предложенным ей решением о работе.', evidence_ready:'Вы разобрали вечер с письмом, но не проверили вместе с Верой, в какой момент ожидание оценки повлияло на её правки.', understanding:'Вера пока не подтвердила, что именно ожидание оценки мешает ей принять решение.', goal:'Вере ещё предстоит определить, что ей важно выяснить для собственного решения.'}}
 };
@@ -707,7 +707,8 @@ export function clientOutcomes(save) {
     const achieved=missing.length===0;
     let detail=achieved && client==='anton' ? antonClosingDetail(state) : info.success;
     if (!achieved) {
-      detail=Object.entries(info.gaps).find(([key])=>missing.includes(key))[1];
+      const gap=Object.keys(info.gaps).find(key=>missing.includes(key));
+      detail=info.gaps[gap];
       if (client === 'marina' && state.pressure_pending && state.late_agreement_review === 'keep') {
         detail = 'Вы снова предложили Марине вернуться к прежнему порядку. Марина ответила, что её такой совет не устраивает.';
       } else if (client === 'marina' && missing[0] === 'understanding' && !state.pressure_pending && !state.old_doubt_pending) {
@@ -718,6 +719,9 @@ export function clientOutcomes(save) {
         detail='Вы признали, что совет Марине не подошёл. Для неё остался важный вопрос: сможет ли она открыто с вами спорить.';
       }
       if (client==='vera') detail=veraClosingDetail(state,detail);
+      if (client==='anton' && gap==='understanding' && state.direction_order && state.reply_kind==='practical') {
+        detail='Антон заметил, что в ответ на помощь с колонками ждал целого вечера вдвоём с Кириллом. Что сказать сыну про пятницу, он решил. А получится ли у них видеться, когда помощь не нужна, он пока не знает.';
+      }
       if (client==='anton' && missing.includes('goal') && state.own_goal_named) {
         if (state.trip_misread || state.friday_misread) detail='Антон назвал, чего хочет от разговора с сыном, но остался не согласен с тем, как вы применили приём.';
         else if (state.a1_boundary==='deferred' && !state.a2_boundary_clear && !state.boundary_clear) detail='Вы с Антоном отложили вопрос о совместной встрече с Ольгой.';

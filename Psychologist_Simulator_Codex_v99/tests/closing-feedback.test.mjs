@@ -57,3 +57,12 @@ for (const [route,anchor] of antonRoutes) {
   assert.match(unresolved.detail,/Ольг/);
 }
 assert.equal(summaries.size,antonRoutes.length);
+
+const concertPlan = {meaning_checked:true, direction_order:true, reply_kind:'practical', support_ready:true};
+const partialAnton = finalResult('A3',concertPlan);
+assert.equal(partialAnton.achieved,false);
+assert.match(partialAnton.detail,/ждал целого вечера.*про пятницу/);
+assert.match(finalResult('A3',{...concertPlan,ethics_open:true}).detail,/Ольг/);
+assert.match(finalResult('A3',{...concertPlan,guarantee_open:true}).detail,/обещанный результат/);
+assert.match(finalResult('A3',{...concertPlan,pressure_open:true}).detail,/обязан ответить/);
+assert.doesNotMatch(finalResult('A3',{direction_order:true}).detail,/колонками|пятницу/);

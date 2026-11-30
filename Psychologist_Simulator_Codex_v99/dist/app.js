@@ -2,8 +2,8 @@ import {earnedAchievements,achievementImage,achievementURL,shareAchievement} fro
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
 import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=22d898099c4b';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=bdee89c698f4';
-import {characterFor} from './characters.js?v=e06c27c2afea';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=0c87482516fe';
+import {characterFor} from './characters.js?v=a20ba9fda3e9';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=6de7ef132216';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -436,7 +436,7 @@ function finalScreen(){
   shell(`<div class="final-page">
     <div class="result-summary">
       <p class="result-score"><strong>${outcomes.filter(c=>c.achieved).length}</strong> <span>из 3 клиентов</span></p>
-      <p class="result-caption">Удалось вместе разобраться в трудности и определить, как работать с ней дальше</p>
+      <p class="result-caption">Со сколькими клиентами удалось разобраться в трудности и выбрать цель дальнейшей работы?</p>
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
