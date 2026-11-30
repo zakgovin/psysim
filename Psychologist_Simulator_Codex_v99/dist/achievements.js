@@ -96,7 +96,7 @@ export function earnedAchievements(save,story) {
   const catalogue=achievementCatalogue(story);
   const stylesById=new Map(styles.map(style=>[style.id,{hits:new Set(),offered:new Set()}]));
   const skills=catalogue.filter(card=>card.skill);
-  const skillCounts=new Map(skills.map(card=>[card.id,{used:0,offered:0}]));
+  const skillCounts=new Map(skills.map(card=>[card.id,{used:new Set(),offered:new Set()}]));
   const nodes=new Map(story.nodes.map(node=>[node.id,node]));
   let skillHistoryComplete=true;
   for(const meeting of story.order) {
@@ -120,8 +120,9 @@ export function earnedAchievements(save,story) {
         const available=node.choices.filter(choice=>decision.options.includes(choice.id) && choice.when?.[skill.flag]===true);
         if (!available.length) continue;
         const tally=skillCounts.get(skill.id);
-        tally.offered++;
-        if (available.some(choice=>choice.id===decision.choice)) tally.used++;
+        const opportunity=node.continuesSkillFrom ?? node.id;
+        tally.offered.add(opportunity);
+        if (available.some(choice=>choice.id===decision.choice)) tally.used.add(opportunity);
       }
     }
   }
@@ -132,7 +133,7 @@ export function earnedAchievements(save,story) {
   }
   if (skillHistoryComplete) for(const card of skills) {
     const {used,offered}=skillCounts.get(card.id);
-    if(used>0 && used===offered) earned.push({...card,used,offered});
+    if(used.size>0 && used.size===offered.size) earned.push({...card,used:used.size,offered:offered.size});
   }
   return earned.length ? earned : [{...completion,used:save.completed.length,offered:story.order.length}];
 }

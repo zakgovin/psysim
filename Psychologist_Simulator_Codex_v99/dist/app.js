@@ -1,9 +1,9 @@
-import {earnedAchievements,achievementURL,shareAchievement,shareIntro} from './achievements.js?v=33067903550b';
+import {earnedAchievements,achievementURL,shareAchievement,shareIntro} from './achievements.js?v=dc89adff5f15';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=96ecd5ef5edb';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=2e9d9dd97680';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,groupReplies,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=76ed71ebf2a0';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -281,12 +281,9 @@ function replyButton({choice, course, locked}) {
   return `<button class="choice" ${control}${course ? ` data-course="${esc(course.id)}"` : ''}>${course ? icon(course.id, 'skill-icon') : ''}<span class="choice-copy">${method}${speech(choice.label)}</span>${reference}</button>`;
 }
 function replyList(options) {
- const available=options.filter(row=>!row.locked), locked=options.filter(row=>row.locked);
- const compact=['V3-03','V3-04'].includes(save.active.node) && available.length>4;
- const shown=compact ? available.slice(0,3) : available;
- const extra=compact ? available.slice(3) : [];
+ const {shown,extra,locked} = groupReplies(save.active.node,options);
  return shown.map(replyButton).join('')+
-   (extra.length ? `<details class="more-replies"><summary>${extra.every(row=>row.course) ? 'Изученные приёмы' : 'Ещё варианты'} (${extra.length})</summary>${extra.map(replyButton).join('')}</details>` : '')+
+   (extra.length ? `<details class="more-replies"><summary>${extra.some(row=>row.course) ? 'Другие ответы и приёмы' : 'Ещё варианты'} (${extra.length})</summary>${extra.map(replyButton).join('')}</details>` : '')+
    (locked.length ? `<details class="locked-methods"><summary>Неизученные приёмы (${locked.length})</summary>${locked.map(replyButton).join('')}</details>` : '');
 }
 function session(){const a=save.active,line=currentScreen(save),opts=visibleChoices(save),isChoice=a.phase==='choice',current=isChoice?a.context:line;const psychologist=current?.speaker==='Психолог';

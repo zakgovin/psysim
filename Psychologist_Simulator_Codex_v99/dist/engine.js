@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=708d314a8bee';
+import story from './story.js?v=ac7e0680a169';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -745,6 +745,23 @@ export function visibleChoices(save) {
     }
   }
   return ordinary.concat(skills);
+}
+// Keep the pause and an applicable learned technique visible together in Vera's short menu.
+export function groupReplies(node, options) {
+  const available = options.filter(row => !row.locked);
+  const locked = options.filter(row => row.locked);
+  if (!['V3-03', 'V3-04'].includes(node) || available.length <= 3) {
+    return {shown:available, extra:[], locked};
+  }
+  let shown = available.slice(0, 3);
+  if (node === 'V3-03') {
+    const technique = available.find(row => row.course?.id === 'observation') ?? available.find(row => row.course);
+    if (technique) {
+      const ordinary = available.find(row => !row.course && row.choice.id !== 'pause');
+      shown = available.filter(row => row === ordinary || row.choice.id === 'pause' || row === technique);
+    }
+  }
+  return {shown, extra:available.filter(row => !shown.includes(row)), locked};
 }
 const finalDetails = {
   marina:{meeting:'M3', success:'Марина заметила, когда соглашается из страха подвести, и выбрала, что хочет делать иначе.', gaps:{

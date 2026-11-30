@@ -16,7 +16,7 @@ for(const card of catalogue){
     for(const move of moves)assert.ok(node?.choices.some(c=>c.id===move),id+'/'+move);
   }
 }
-async function reachFinal(seed,skill,onlyLast=false){
+async function reachFinal(seed,skill,onlyLast=false,overrides={}){
   const fixtures=JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
   let s=apply(fresh(),{type:'setup',name:'Имя для проверки',gender:'female'});
   s.tutorial.stage='done';
@@ -30,7 +30,7 @@ async function reachFinal(seed,skill,onlyLast=false){
         const node=DATA.nodes.find(n=>n.id===a.node);
         const trained=skill && node.choices.find(c=>c.when?.['skill_'+skill] && a.options.includes(c.id));
         const planned=stage.picks[a.node];
-        s=apply(s,{type:'choose',id:trained?.id ?? (a.options.includes(planned)?planned:a.options[0])});
+        s=apply(s,{type:'choose',id:overrides[a.node] ?? trained?.id ?? (a.options.includes(planned)?planned:a.options[0])});
       }
       else {a.index=Math.max(0,a.queue.length-1);s=apply(s,{type:'next'});}
     }
@@ -46,6 +46,14 @@ assert.deepEqual(result.comparison.meetings.A3.decisions.filter(d=>d.choice==='s
 assert.ok(earned.length>1);
 const single=earnedAchievements(await reachFinal(46,'scaling',true),DATA).find(c=>c.skill==='scaling');
 assert.equal(single.used,1);assert.equal(single.offered,1);
+// Vera can use the same opportunity immediately or after an ordinary question about her pause.
+for (const approach of [{}, {'V3-03':'pause'}]) {
+  const finished=await reachFinal(46,'observation',true,approach);
+  const award=earnedAchievements(finished,DATA).find(card=>card.skill==='observation');
+  assert.deepEqual([award.used,award.offered],[1,1]);
+}
+const declined=await reachFinal(46,'observation',true,{'V3-03':'pause','V3-03P':'continue'});
+assert.ok(!earnedAchievements(declined,DATA).some(card=>card.skill==='observation'));
 const legacy=structuredClone(result);delete legacy.comparison;
 assert.deepEqual(earnedAchievements(legacy,DATA),earned);
 legacy.sceneCheckpoints=[];

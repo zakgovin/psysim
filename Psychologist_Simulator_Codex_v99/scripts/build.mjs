@@ -16,7 +16,7 @@ const html = await readFile(url('index.html'),'utf8');
 const sceneIds = story.nodes.map(n=>n.id), noteIds = story.library.map(n=>n.id), courseIds = story.courses.map(c=>c.id);
 const shareCards=Object.fromEntries(achievementCatalogue(story).map(card=>{
   const {id,title,condition,joke,metric,earned,invite}=card;
-  const max=card.skill ? story.nodes.filter(node=>node.choices.some(choice=>choice.when?.[card.flag]===true)).length
+  const max=card.skill ? story.nodes.filter(node=>!node.continuesSkillFrom && node.choices.some(choice=>choice.when?.[card.flag]===true)).length
     : card.moves ? new Set(Object.keys(card.moves).map(node=>node.slice(0,2))).size : story.order.length;
   return [id,{id,title,condition,joke,metric,earned,invite,image:achievementImage(card),max,kind:card.skill?'skill':card.moves?'style':'completion'}];
 }));
