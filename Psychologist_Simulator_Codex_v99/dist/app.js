@@ -161,8 +161,9 @@ function dispatch(action,revision=save?.revision){
     if (action.type==='reset') { try {sharedStats.stage(previous);} catch {} }
     const next=apply(save,action);localStorage.setItem(KEY,JSON.stringify(next));save=next;problem='';
     if(action.type==='reset' || action.type==='resetScene'){trail=[];trailRevision=-1;try{sessionStorage.removeItem(trailKey);}catch{}trailKey='';}
+    if (action.type==='reset') { noteClient='M'; finalSurvey=null; }
     if (action.type==='start' || action.type==='setup' || action.type==='reset' || action.type==='resetScene' || !!previous.active!==!!next.active) {
-      history.replaceState({psysim:routeFor('home')},'');
+      history.replaceState({psysim:routeFor('home')},'',action.type==='reset' ? location.pathname+location.search : undefined);
     }
     render();
     if (!previous.receipt && next.receipt) window.scrollTo({top:0,behavior:'instant'});
@@ -382,8 +383,15 @@ function bindResultNav() {
     page.style.setProperty('--result-anchor-offset',offset+'px');
     const bottom=window.scrollY>0 && window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
     let current=0;
-    for (let i=1;i<targets.length;i++) {
-      if (targets[i].getBoundingClientRect().top<=offset+2 || bottom) current=i;
+    if (bottom) {
+      // Short final sections can share the last viewport. Honour the anchor the player selected.
+      const selected=links.findIndex(link=>link.hash===location.hash);
+      const y=targets[selected]?.getBoundingClientRect().top;
+      current=y>=offset-2 && y<window.innerHeight ? selected : targets.length-1;
+    } else {
+      for (let i=1;i<targets.length;i++) {
+        if (targets[i].getBoundingClientRect().top<=offset+2) current=i;
+      }
     }
     links.forEach((link,i)=>{
       if (i===current) link.setAttribute('aria-current','location');
@@ -404,6 +412,21 @@ function bindResultNav() {
     window.removeEventListener('resize',schedule);
   };
 }
+function confirmReplay() {
+  const revision=save.revision;
+  openModal('Начать игру заново?',`<p>Записи в Блокноте, достижения и итоги этой партии будут удалены. Восстановить прохождение не получится.</p>
+    <div class="modal-actions replay-actions"><button type="button" class="secondary" data-cancel-replay autofocus>Отмена</button>
+    <button type="button" class="primary" data-confirm-replay>Да, начать заново</button></div>`);
+  modal.querySelector('[data-cancel-replay]').onclick=closeModal;
+  modal.querySelector('[data-confirm-replay]').onclick=()=>{
+    closeModal();
+    dispatch({type:'reset'},revision);
+    if (!save.profile) {
+      window.scrollTo(0,0);
+      app.querySelector('#name')?.focus({preventScroll:true});
+    }
+  };
+}
 function finalScreen(){
   const outcomes=clientOutcomes(save),cards=earnedAchievements(save,DATA);
   const run=save.comparison?.run ?? null;
@@ -418,11 +441,16 @@ function finalScreen(){
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
-    <nav class="result-links" aria-label="Навигация по итогам"><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a></div></nav>
+    <nav class="result-links" aria-label="Навигация по итогам"><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a><a href="#replay-title">Начать заново</a></div></nav>
     <section aria-labelledby="clients-title"><h2 id="clients-title" tabindex="-1">Клиенты</h2>
       <div class="outcomes-grid">${outcomes.map(outcomeCard).join('')}</div></section>
     ${achievementList(cards)}
-    ${finalSurvey.sent?'<section class="feedback-page"><h2 id="feedback-title" tabindex="-1">Отзыв</h2><p role="status">Спасибо за отзыв!</p></section>':feedbackMarkup(finalSurvey,true)}</div>`, 'Итоги');
+    ${finalSurvey.sent?'<section class="feedback-page"><h2 id="feedback-title" tabindex="-1">Отзыв</h2><p role="status">Спасибо за отзыв!</p></section>':feedbackMarkup(finalSurvey,true)}
+    <section class="replay-section" aria-labelledby="replay-title"><h2 id="replay-title" tabindex="-1">Новое прохождение</h2>
+      <p>Попробуйте выбрать другие ответы и посмотреть, как изменятся итоги встреч. Когда вы начнёте новую игру, весь прогресс текущего прохождения будет удалён.</p>
+      <button type="button" class="secondary" data-replay aria-haspopup="dialog">Начать заново</button>
+    </section></div>`, 'Итоги');
+  app.querySelector('[data-replay]').onclick=confirmReplay;
   if(!finalSurvey.sent)bindFeedback(finalSurvey,true);
   showOutcomeStats();
   bindResultNav();
@@ -482,7 +510,7 @@ function showOutcomeStats(retry=false) {
   }
 }
 
-function openModal(title,body){modalReturn=document.activeElement;modal.innerHTML=`<header class="modal-header"><h2>${esc(title)}</h2><button class="close" aria-label="Закрыть">${icon('close')}</button></header><div class="modal-body">${body}</div>`;modal.querySelector('.close').onclick=closeModal;if(!modal.open)modal.showModal();modal.scrollTop=0;}
+function openModal(title,body){modalReturn=document.activeElement;modal.innerHTML=`<header class="modal-header"><h2 id="modal-title">${esc(title)}</h2><button class="close" aria-label="Закрыть">${icon('close')}</button></header><div class="modal-body">${body}</div>`;modal.querySelector('.close').onclick=closeModal;if(!modal.open)modal.showModal();modal.scrollTop=0;}
 function closeModal(){modal.close();modalReturn?.focus?.();}
 modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal();}});
 function showNote(id){if(save.active||!save.ownedNotes.includes(id))return;visit('note',id);stageMilestones([{kind:'note',target:id,occurred:Math.floor(Date.now()/1000)}]);render();window.scrollTo(0,0);}
