@@ -8,9 +8,9 @@ import m2Wording from './m2-wording-updates.js?v=cf93777ae720';
 import a2Wording from './a2-wording-updates.js?v=3559b25e81ab';
 import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
-import veraFinalNotes from './v3-notebook-updates.js?v=100a185671f3';
+import veraFinalNotes from './v3-notebook-updates.js?v=0e959a386a35';
 import {matches} from './conditions.js';
-import story from './story.js?v=2a1f24b3e5db';
+import story from './story.js?v=7d8eb0be4ccf';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -58,7 +58,7 @@ export function speakerName(speaker, save) {
   return name === client ? 'Вы (' + name + ')' : name;
 }
 export function form(text,gender) {return text.replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g,(_,m,f)=>gender==='female'?f:m);}
-export function fresh() {return {format:1,choiceRevision:1,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
+export function fresh() {return {format:1,choiceRevision:2,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
 function appointmentNotes(){return ['M1-00','A1-00','V1-00'].flatMap(id=>(nodes[id].notebook||[]).map(text=>({client:id[0],meeting:id[0]+'0',source:'appointment',text})));}
 // Refresh just the currently displayed V2 block without replaying decisions or granting notes twice.
 function refreshVeraMeeting(active) {
@@ -270,6 +270,32 @@ function refreshChoiceRevision(save) {
   save.choiceRevision = 1;
 }
 
+// These wording changes preserve the number, order and speakers of the visible turns.
+function refreshSavedDialogue(save) {
+  const revised = new Set(['M1-08/schedule','M1-12/close','V1-04/experience','V1-05',
+    'V2-05/check','A3-21/hear_concern','A3-22','V3-07','V3-07N','V3-07I']);
+  for (const active of [save.active, ...save.sceneCheckpoints.map(cp => cp.active)]) {
+    if (!active) continue;
+    const {node, phase, pending, state} = active;
+    const source = phase === 'dialogue' ? node + '/' + pending : node;
+    if (!revised.has(source)) continue;
+    const block = nodes[node];
+    const script = phase === 'dialogue' ? block.choices.find(c => c.id === pending).dialogue : block.lines;
+    const visible = script.filter(line => line.speaker !== 'Интерфейс' && matches(line.when,state));
+    if (phase === 'choice') {
+      if (visible.length) active.context = visible.at(-1);
+    } else if (active.queue.length === visible.length &&
+        active.queue.every((line,i) => line.speaker === visible[i].speaker)) {
+      active.queue = visible;
+    }
+  }
+  const slideNote = nodes['V2-05'].choices.find(choice => choice.id === 'check').notebook[0];
+  for (const note of save.notebook) {
+    if (note.source === 'V2-05/check') note.text = slideNote;
+  }
+  save.choiceRevision = 2;
+}
+
 function restoreContactNote(save) {
   const index=save.notebook.findIndex(n=>n.source==='A1-12' && n.text==='Вопрос Антона о контакте психолога с Ольгой остался открытым.');
   const answered=snapshot=>(snapshot?.history?.A1 ?? (snapshot?.active?.meeting==='A1' ? snapshot.active.state : null))?.closing==='leave';
@@ -409,6 +435,7 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
     if (note.source === 'V1-08') note.text = veraWording[note.text] ?? note.text;
   }
   if (!s.choiceRevision) refreshChoiceRevision(s);
+  if (s.choiceRevision === 1) refreshSavedDialogue(s);
   restoreContactNote(s);
   for (const active of [s.active,...s.sceneCheckpoints.map(cp=>cp.active)]) {
     if (active?.node==='A3-21' && active.phase==='choice') {
@@ -654,7 +681,7 @@ function antonClosingDetail(state, secondMeeting) {
     return 'Антон вспомнил, как они с Кириллом разговорились у школы. Ему хочется почаще так разговаривать с сыном, и теперь он знает, с чего сам может начать.';
   }
   if (state.reply_kind === 'both') {
-    return 'Антон отрепетировал ответ сыну. Он может отказаться везти колонки и при этом прямо сказать Кириллу, как ему хотелось попасть на концерт.';
+    return 'Антон отрепетировал ответ сыну. Он может отказаться везти колонки и при этом прямо сказать Кириллу, что ему хотелось бы прийти на концерт.';
   }
   if (state.personal_words && state.chosen_action) {
     return 'Антон хочет сам позвонить Кириллу после концерта, расспросить про музыку и дать ему рассказать столько, сколько захочется. Для такого звонка можно обойтись без просьбы о помощи.';
@@ -674,7 +701,7 @@ function antonClosingDetail(state, secondMeeting) {
   return finalDetails.anton.success;
 }
 function veraOpenConcern(state) {
-  if (state.pressure_unrepaired) return 'Вера сказала, что ещё не решила, хочет ли увольняться. До конца встречи у неё осталось ощущение, что за неё уже решили.';
+  if (state.pressure_unrepaired) return 'Вера пока не решила, хочет ли увольняться. После разговора у неё осталось ощущение, что за неё уже решили.';
   if (state.bias_retained) return 'Вере запомнились ваши слова о том, что руководительнице так удобно. Теперь она боится, что будет искать подвох в любом её ответе.';
   if (state.discipline_proposed) return 'Вера хотела разобраться, почему ей страшно получить отказ. После совета отправить письмо этот вопрос для неё остался открытым.';
   if (state.expectation_unresolved) return 'Вера ушла с сомнением, чего вы ждёте от неё к следующей встрече.';

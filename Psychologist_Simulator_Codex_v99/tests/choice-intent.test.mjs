@@ -192,3 +192,17 @@ for (const [flag,topic,anchor] of [
   }
 }
 console.log('Intent, notebook, migrated checkpoints and carried agreements verified for all three clients.');
+
+// A player who reloads in the middle of an unrepaired ending keeps the same turn.
+// The stored checkpoint must also use the current line when the scene is replayed.
+const lastChoice = walk(start('V3'),{'V3-04':'leave'},'V3-07');
+let goodbye = apply(lastChoice,{type:'choose',id:'record'});
+while (goodbye.active.node !== 'V3-07I' || goodbye.active.index !== 3) {
+  goodbye = apply(goodbye,{type:'next'});
+}
+const previousGoodbye = structuredClone(goodbye);
+previousGoodbye.choiceRevision = 1;
+for (const active of [previousGoodbye.active, previousGoodbye.sceneCheckpoints.at(-1).active]) {
+  active.queue[3].text = 'Да, я {{поторопился|поторопилась}} с выводом про уход.';
+}
+assert.deepEqual(migrate(previousGoodbye),goodbye);

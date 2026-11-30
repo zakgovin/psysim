@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {DATA, apply, currentScreen, fresh} from '../dist/engine.js';
+import {DATA, apply, choices, currentScreen, fresh} from '../dist/engine.js';
 import {cardsFor} from '../dist/comparison.js';
 
 const [fixture]=JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url)));
@@ -12,11 +12,12 @@ function session(meeting, picks, history={}, courses=[]) {
   game.balance=1000*game.completed.length;
   for (const id of courses) game=apply(game,{type:'buy',id});
   game=apply(game,{type:'start'});
-  const lines={}, offered={}, selected=new Set();
+  const lines={}, offered={}, labels={}, selected=new Set();
   while(game.active){
     const a=game.active;
     if(a.phase==='choice'){
       offered[a.node]=a.options;
+      labels[a.node]=Object.fromEntries(choices(game).map(c => [c.id,c.label]));
       const id=picks[a.node]??a.options[0];
       assert.ok(a.options.includes(id),a.node+'/'+id);
       if(picks[a.node])selected.add(a.node);
@@ -27,7 +28,7 @@ function session(meeting, picks, history={}, courses=[]) {
     }
   }
   assert.deepEqual([...selected].sort(),Object.keys(picks).sort());
-  return {game,lines,offered,state:game.history[meeting]};
+  return {game,lines,offered,labels,state:game.history[meeting]};
 }
 
 // Releasing a demand in session one removes the callback. If it was left in place,
@@ -161,4 +162,53 @@ for (const method of ['ambivalence','base']) {
   const conversation=session('A2',path,{},method==='ambivalence'?['ambivalence']:[]);
   assert.equal(conversation.lines['A2-05'].some(text=>text.includes('продолжить, если у Кирилла свои планы')),method==='ambivalence');
   assert.ok(conversation.offered['A2-05C'].includes('exchange'));
+}
+
+// The menu tells the player when declining a task also withdraws their own deadline.
+for (const [goal, deadline] of [['deadline',true], ['agree',false]]) {
+  const v1 = session('V1',{'V1-08':goal,'V1-09':'none'});
+  assert.equal(v1.labels['V1-09'].none.includes('Снять срок'),deadline);
+  assert.equal(v1.lines['V1-09'].some(line => line.includes('отправить письмо за неделю')),deadline);
+  assert.equal(v1.state.goal_imposed,false);
+}
+
+// On the deferred opening Vera talks about the previous consultation first.
+// Only the other opening establishes that Vera herself has compared the two evenings.
+for (const ending of ['clarify','defer']) {
+  const v1 = session('V1',{'V1-08':'deadline','V1-09':'questions','V1-10':'keep','V1-12':ending});
+  const v2 = session('V2',{'V2-05':'check'},{V1:v1.state});
+  const namedParallel = v2.lines['V2-00'].some(line => line.includes('поймала себя на том же'));
+  assert.equal(namedParallel,ending === 'clarify');
+  assert.equal(v2.labels['V2-05'].check.includes('напомнил вам'),namedParallel);
+  assert.equal(v2.lines['V2-05'].some(line => line.startsWith('Вы сказали, что со слайдами')),namedParallel);
+  assert.match(v2.game.notebook.find(note => note.source === 'V2-05/check').text,/отказ в выступлении/);
+}
+
+for (const step of ['criterion','support']) {
+  const v3 = session('V3',{'V3-04':'not_ready','V3-04B':step,'V3-05':'open','V3-07':'record'});
+  const practiced = step === 'criterion';
+  assert.equal(v3.lines['V3-07'].some(line => line.includes('Вы записали себе вопрос')),practiced);
+  assert.equal(v3.lines['V3-07'].some(line => line.includes('я уже подобрала примеры')),practiced);
+  assert.equal(v3.state.understanding,false);
+  assert.match(v3.game.notebook.find(note => note.source === 'V3-07N').text,/Если Вера придёт ещё/);
+}
+for (const closingChoice of ['record','employment']) {
+  const v3 = session('V3',{'V3-04':'leave','V3-07':closingChoice});
+  const retained = closingChoice === 'record';
+  assert.equal(v3.state.pressure_unrepaired,retained);
+  assert.equal(v3.state.leave_retracted,!retained);
+  const closing = v3.lines[retained ? 'V3-07I' : 'V3-07N'];
+  assert.ok(closing);
+  assert.ok(!closing.some(line => line.includes('с выводом про уход')));
+  assert.equal(v3.game.notebook.some(note => note.source === 'V3-07/employment'),!retained);
+}
+
+for (const plan of ['none','short']) {
+  const a2 = session('A2',{'A2-06':plan});
+  const a3 = session('A3',{'A3-18':'say','A3-19':'ambivalence','A3-20':'relationship','A3-21':'finish'},{A2:a2.state},['ambivalence']);
+  assert.equal(a3.state.goal,true);
+  const called = plan === 'none';
+  assert.equal(a3.lines['A3-10'].some(line => line.includes('в понедельник сам ему позвонил')),called);
+  assert.equal(a3.lines['A3-22'].some(line => line.includes('как в понедельник')),called);
+  assert.equal(a3.lines['A3-22'].some(line => line.includes('позвоню ли я ему сам')),!called);
 }

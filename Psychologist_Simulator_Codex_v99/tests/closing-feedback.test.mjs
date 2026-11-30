@@ -41,6 +41,7 @@ console.log('Closing feedback distinguishes unaddressed concerns, partial repair
 const successfulAnton = {understanding:true, goal:true, support_ready:true};
 const antonRoutes = [
   [{personal_words:true, chosen_action:true, reply_kind:'limit'}, /расспросить про музыку/],
+  [{reply_kind:'both'}, /хотелось бы прийти на концерт/],
   [{small_words:true, reply_kind:'number'}, /их поездка/],
   [{shared_story:true, chosen_action:true}, /у школы/],
   [{direction_order:true, chosen_action:true, reply_kind:'practical'}, /предупредить Кирилла про машину/],
