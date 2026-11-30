@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=100a185671f3';
 import {matches} from './conditions.js';
-import story from './story.js?v=569154ffbdbb';
+import story from './story.js?v=2a1f24b3e5db';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -643,7 +643,7 @@ const finalDetails = {
   vera:{meeting:'V3', success:'Вера разобралась, когда подготовка помогает выбрать работу, а когда позволяет отложить возможный отказ. Она определила, что хочет выяснить дальше.', gaps:{
     pressure_unrepaired:'Вера не согласилась с предложенным ей решением о работе.', evidence_ready:'Вы разобрали вечер с письмом, но не проверили вместе с Верой, в какой момент ожидание оценки повлияло на её правки.', understanding:'Вера пока не подтвердила, что именно ожидание оценки мешает ей принять решение.', goal:'Вере ещё предстоит определить, что ей важно выяснить для собственного решения.'}}
 };
-function antonClosingDetail(state) {
+function antonClosingDetail(state, secondMeeting) {
   if (state.direction_order && state.chosen_action) {
     return 'Антон решил сначала предупредить Кирилла про машину, а после концерта спросить, как всё прошло. Ему хочется услышать сына, даже если тому ничего от него не нужно.';
   }
@@ -664,6 +664,12 @@ function antonClosingDetail(state) {
   }
   if (state.after_concert) {
     return 'Антон хочет сам позвонить после концерта. Он заметил, что может поинтересоваться делами Кирилла, даже если сын не обратился к нему за помощью.';
+  }
+  if (secondMeeting?.prepared_ambivalence && state.reply_kind) {
+    return 'Антон уже попробовал вслух, как позвонить Кириллу просто потому, что соскучился. После концерта он хочет узнать, как всё прошло, даже если сыну не понадобится его помощь.';
+  }
+  if (state.own_goal_named && state.reply_kind) {
+    return 'Антон вспомнил, как они с Кириллом разговорились и смеялись у школьных ворот. На следующей встрече он хочет рассказать, удалось ли ему самому позвонить сыну после концерта.';
   }
   return finalDetails.anton.success;
 }
@@ -705,7 +711,7 @@ export function clientOutcomes(save) {
     const contract=story.endings[client];
     const missing=Object.keys(contract).filter(key=>state[key.slice(3)]!==contract[key]).map(key=>key.slice(3));
     const achieved=missing.length===0;
-    let detail=achieved && client==='anton' ? antonClosingDetail(state) : info.success;
+    let detail=achieved && client==='anton' ? antonClosingDetail(state,save.history.A2) : info.success;
     if (!achieved) {
       const gap=Object.keys(info.gaps).find(key=>missing.includes(key));
       detail=info.gaps[gap];

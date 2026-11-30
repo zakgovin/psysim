@@ -127,3 +127,38 @@ assert.ok(!paused.lines['V2-06A'] && !paused.lines['V2-06B']);
 assert.ok(paused.lines['V2-06'].some(text=>text.includes('пока не решила')));
 assert.ok(paused.lines['V2-07'].some(text=>text.includes('отложить разговор')));
 assert.ok(!paused.lines['V2-07'].some(text=>text.includes('этой пробы')));
+
+// An evening to herself and a rehearsal in the office are distinct facts on the home route.
+const homePlan=session('M2',{'M2-06':'home'}).state;
+for (const [application, exercise] of [['apply','rehearse'],['apply','reflect'],['point','rehearse']]) {
+  const conversation=session('M3',{
+    'M3-01':'continue','M3-01R':'ask','M3-02':'episodes','M3-T-episodes':application,
+    'M3-U-episodes':exercise,'M3-R-episodes':'continue','M3-04':'specific'
+  },{M2:homePlan},['episodes']);
+  const {lines,game}=conversation;
+  assert.match(lines['M3-01R'].join(' '),/удержаться от подсказки/);
+  assert.equal(lines['M3-U-episodes'][0].includes('свободный вечер оказался непривычным'),application==='apply');
+  assert.equal(lines['M3-04'].some(text=>text.includes('Слова я здесь уже попробовала')),exercise==='rehearse');
+  assert.match(lines['M3-R-episodes'].join(' '),/я всё прислушиваюсь/);
+  assert.ok(game.notebook.some(note=>note.source==='M3-03' && note.text.includes('продолжала прислушиваться')));
+}
+for (const [method,expected] of [['base',false],['ambivalence',false],['roles',true]]) {
+  const meeting=session('V2',{'V2-04':method},{},method==='ambivalence'?['ambivalence']:[]);
+  assert.equal(meeting.lines['V2-05'].some(text=>text.includes('про выступление даже не спросила')),expected);
+  assert.ok(meeting.offered['V2-05'].includes('check'));
+}
+
+for (const [plan,anchor] of [['work',/стала переносить дела/],['none',/после согласия посмотрела расписание/]]) {
+  const M2=session('M2',{'M2-06':plan}).state;
+  const path={'M3-01':'continue','M3-01R':'ask','M3-02':'episodes','M3-T-episodes':'apply','M3-R-episodes':'continue'};
+  const conversation=session('M3',path,{M2},['episodes']);
+  assert.ok(conversation.game.notebook.some(note=>note.source==='M3-03' && anchor.test(note.text)));
+  assert.doesNotMatch(conversation.lines['M3-U-episodes'][0],/свободный вечер оказался непривычным/);
+}
+for (const method of ['ambivalence','base']) {
+  const path={'A2-04':method,'A2-05':'contact'};
+  if(method==='ambivalence')path['A2-04M']='priorities';
+  const conversation=session('A2',path,{},method==='ambivalence'?['ambivalence']:[]);
+  assert.equal(conversation.lines['A2-05'].some(text=>text.includes('продолжить, если у Кирилла свои планы')),method==='ambivalence');
+  assert.ok(conversation.offered['A2-05C'].includes('exchange'));
+}

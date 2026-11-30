@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {DATA,clientOutcomes} from '../dist/engine.js';
 
-function finalResult(meeting, changes) {
+function finalResult(meeting, changes, earlier = {}) {
   const history = Object.fromEntries(['M3', 'A3', 'V3'].map(id => [id, {...DATA.state_defaults_by_meeting[id]}]));
+  Object.assign(history, earlier);
   Object.assign(history[meeting], changes);
   return clientOutcomes({completed: DATA.order, history}).find(row => row.meeting === meeting);
 }
@@ -66,3 +67,12 @@ assert.match(finalResult('A3',{...concertPlan,ethics_open:true}).detail,/Оль�
 assert.match(finalResult('A3',{...concertPlan,guarantee_open:true}).detail,/обещанный результат/);
 assert.match(finalResult('A3',{...concertPlan,pressure_open:true}).detail,/обязан ответить/);
 assert.doesNotMatch(finalResult('A3',{direction_order:true}).detail,/колонками|пятницу/);
+
+const callRoute = {...successfulAnton,reply_kind:'limit',own_goal_named:true,personal_words:true};
+const rehearsedCall = finalResult('A3',callRoute,{A2:{prepared_ambivalence:true}});
+assert.equal(rehearsedCall.achieved,true);
+assert.match(rehearsedCall.detail,/попробовал вслух.*позвонить/);
+const noRehearsal = finalResult('A3',callRoute,{A2:{prepared_ambivalence:false}});
+assert.doesNotMatch(noRehearsal.detail,/попробовал вслух/);
+assert.match(noRehearsal.detail,/у школьных ворот/);
+assert.match(finalResult('A3',{...callRoute,ethics_open:true},{A2:{prepared_ambivalence:true}}).detail,/Ольг/);
