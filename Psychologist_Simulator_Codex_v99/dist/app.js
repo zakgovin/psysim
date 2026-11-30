@@ -3,7 +3,7 @@ import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents}
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=96ecd5ef5edb';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=7d6c6de1edcc';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=b96b29d2b3de';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -281,10 +281,13 @@ function replyButton({choice, course, locked}) {
   return `<button class="choice" ${control}${course ? ` data-course="${esc(course.id)}"` : ''}>${course ? icon(course.id, 'skill-icon') : ''}<span class="choice-copy">${method}${speech(choice.label)}</span>${reference}</button>`;
 }
 function replyList(options) {
- const locked=options.filter(row=>row.locked);
- if (!locked.length) return options.map(replyButton).join('');
- return options.filter(row=>!row.locked).map(replyButton).join('')+
-   `<details class="locked-methods"><summary>Неизученные приёмы (${locked.length})</summary>${locked.map(replyButton).join('')}</details>`;
+ const available=options.filter(row=>!row.locked), locked=options.filter(row=>row.locked);
+ const compact=['V3-03','V3-04'].includes(save.active.node) && available.length>4;
+ const shown=compact ? available.slice(0,3) : available;
+ const extra=compact ? available.slice(3) : [];
+ return shown.map(replyButton).join('')+
+   (extra.length ? `<details class="more-replies"><summary>${extra.every(row=>row.course) ? 'Изученные приёмы' : 'Ещё варианты'} (${extra.length})</summary>${extra.map(replyButton).join('')}</details>` : '')+
+   (locked.length ? `<details class="locked-methods"><summary>Неизученные приёмы (${locked.length})</summary>${locked.map(replyButton).join('')}</details>` : '');
 }
 function session(){const a=save.active,line=currentScreen(save),opts=visibleChoices(save),isChoice=a.phase==='choice',current=isChoice?a.context:line;const psychologist=current?.speaker==='Психолог';
 const speaker=psychologist?speakerName(current.speaker,save):current?.speaker==='Ремарка'?'':current?.speaker==='Интерфейс'?'':current?.speaker||'';
@@ -362,7 +365,7 @@ function outcomeCard(outcome) {
   const ending=endingRow(save,meeting);
   return `<article class="client-outcome">
     <header><div class="outcome-portrait"><img src="./assets/results/${resultPortraits[id]}-portrait.webp" width="384" height="384" alt=""></div>
-    <div><h3>${esc(people[id].full)}</h3><p class="outcome-state${achieved?' is-achieved':''}">${achieved?'Цель согласована':'Работа не завершена'}</p></div></header>
+    <div><h3>${esc(people[id].full)}</h3><p class="outcome-state${achieved?' is-achieved':''}">${achieved?'Найден следующий шаг':'Работа не завершена'}</p></div></header>
     <p class="outcome-story">${esc(detail)}</p>${ending ? `<p class="outcome-ending">${esc(ending.label)}</p><div class="outcome-stats" data-outcome-stats="${meeting}"></div>` : ''}</article>`;
 }
 let finalSurvey=null, comparisonRead=null;
@@ -413,7 +416,7 @@ function finalScreen(){
   }
   shell(`<div class="final-page">
     <div class="result-summary">
-      <p class="result-caption">Клиенты с согласованной целью</p>
+      <p class="result-caption">Сколько клиентов решили, что делать дальше?</p>
       <p class="result-score"><strong>${outcomes.filter(c=>c.achieved).length}</strong> <span>из 3</span></p>
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
@@ -582,7 +585,8 @@ document.addEventListener('keydown', event => {
     if (!space && !up && !down) return;
     event.preventDefault();
     if (event.repeat) return;
-    const options = [...app.querySelectorAll('[data-choice]')];
+    const options = [...app.querySelectorAll('[data-choice], .more-replies > summary')].filter(item =>
+      item.tagName === 'SUMMARY' || !item.closest('details:not([open])'));
     const index = options.indexOf(focused);
     if (space && index >= 0) {
       options[index].click();

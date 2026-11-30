@@ -331,3 +331,23 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
     overscroll-behavior-y:contain;
   }
 }
+
+.more-replies{background:var(--psych-paper);padding:0 1rem}
+.more-replies summary{cursor:pointer;padding:.8rem 0}
+.more-replies .choice{width:100%;margin-block:.25rem}
+
+/* A long turn scrolls independently of the action and the character portrait. */
+@media (orientation:portrait) and (max-width:760px) {
+  .novel.session .vn-bottom:has(.dialogue-footer) {overflow:visible}
+  .novel.session .dialogue:has(.dialogue-footer) {
+    display:flex;
+    flex-direction:column;
+    max-height:calc(60dvh - 90px - env(safe-area-inset-bottom));
+  }
+  .novel.session .dialogue:has(.dialogue-footer) .line {
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+  }
+  .novel.session .dialogue-footer {flex-shrink:0}
+}

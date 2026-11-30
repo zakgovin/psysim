@@ -259,3 +259,37 @@ for (const review of ['keep','open']) {
   assert.equal(m3.lines['M3-05P'].some(t => t.includes('беру этот совет обратно')),review === 'open');
   assert.ok(!m3.lines['M3-06'].some(t => t.includes('Мой совет вам не подошёл')));
 }
+
+for (const separate of ['exception','fear']) {
+  const first = session('M1',{'M1-06':separate});
+  const m2 = session('M2',{'M2-X2':'contrast','M2-04':'exceptions','M2-T-exceptions':'apply','M2-R-exceptions':'check','M2-06':'anchor'},{M1:first.state},['exceptions']);
+  assert.ok(m2.state.work_exception_used);
+  const example = m2.lines['M2-04'].join(' ');
+  assert.match(example,separate === 'exception' ? /Только завтра/ : /В четверг вы сказали коллеге/);
+  assert.ok(!m2.game.notebook.some(n => n.meeting === 'M2' && /курьер/i.test(n.text)));
+  assert.ok(m2.lines['M2-08'].some(t => t.includes('хватит ли сил')));
+  assert.ok(m2.game.notebook.some(n => n.source === 'M2-06/anchor' && n.text.includes('хватит ли ей сил')));
+  const m3 = session('M3',{'M3-X4':'confirm'},{M2:m2.state});
+  assert.ok(!m3.lines['M3-X4'].some(t => t.includes('рассказать вам что-нибудь получше')));
+  assert.ok(!m3.game.notebook.some(n => n.source === 'M3-X4' && n.text.includes('неловко говорить')));
+}
+
+for (const choice of ['listen','short']) {
+  const a2 = session('A2',{'A2-06':choice,'A2-06B':'request'});
+  const interests = choice === 'listen';
+  assert.equal(a2.lines['A2-06B'].some(t => t.includes('чем бы тебе самому хотелось заняться')),interests);
+  assert.equal(a2.game.notebook.some(n => n.source === 'A2-06B/request' && n.text.includes('чем ему самому хотелось бы заняться')),interests);
+  const a3 = session('A3',{'A3-18':'say','A3-19':'ambivalence','A3-20':'relationship','A3-21':'finish'},{A2:a2.state},['ambivalence']);
+  assert.equal(a3.lines['A3-22'].some(t => t.includes('по видео показывал')),interests);
+}
+
+const collection = session('V3',{'V3-03':'exceptions','V3-03E':'transfer','V3-04':'bounded_example'},{},['exceptions']);
+assert.ok(collection.lines['V3-K-E'].some(t=>t.includes('сборник')));
+assert.match(collection.lines['V3-07V'].at(-1),/Попробую написать про сборник/);
+assert.ok(!collection.lines['V3-07V'].some(t=>t.includes('подберу один пример')));
+
+for (const kind of ['quality','sequence']) {
+  const slides = session('V2',{'V2-03A':kind,'V2-03B':'criteria','V2-05':'check'});
+  assert.equal(slides.labels['V2-03B'].criteria.includes('уже были готовы'),kind==='quality');
+  assert.equal(slides.labels['V2-05'].check.includes('просьбу выступить'),kind==='quality');
+}

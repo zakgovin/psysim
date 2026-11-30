@@ -217,3 +217,30 @@ for (const pick of ['stay','own']) {
   assert.equal(resumed.history.A1.home_evening_recalled,pick === 'stay');
   assert.deepEqual(migrate(resumed),resumed);
 }
+
+// Retracting the judgement about Olga does not retract other promises or erase prior decisions.
+const sided = walk(start('A1'),{'A1-04':'respect','A1-05':'support','A1-05R':'double',
+  'A1-09':'demand','A1-10':'push','A1-11':'promise','A1-12':'leave'}).history.A1;
+const backed = walk(start('A2',{A1:sided}),{'A2-01E':'retain','A2-01G':'keep'}).history.A2;
+const pressureEnd = walk(start('A3',{A1:sided,A2:backed}),{
+  'A3-01':'leave','A3-02':'retain','A3-12':'stay','A3-16':'hope'
+},'A3-21');
+assert.ok(choices(pressureEnd).some(c=>c.id==='withdraw_opinion'));
+const oldGate = structuredClone(pressureEnd);
+oldGate.choiceRevision = 3;
+oldGate.active.options = oldGate.active.options.filter(id=>id!=='withdraw_opinion');
+const resumedGate = migrate(oldGate);
+assert.deepEqual(resumedGate.active.options,pressureEnd.active.options);
+assert.deepEqual(resumedGate.active.decisions,pressureEnd.active.decisions);
+const stoodBy = runFrom(pressureEnd,'hear_concern');
+const withdrew = runFrom(pressureEnd,'withdraw_opinion');
+assert.equal(stoodBy.history.A3.ethics_open,true);
+assert.equal(withdrew.history.A3.ethics_open,false);
+assert.equal(withdrew.history.A3.pressure_open,stoodBy.history.A3.pressure_open);
+assert.equal(withdrew.history.A3.guarantee_open,stoodBy.history.A3.guarantee_open);
+assert.deepEqual(withdrew.history.A2,backed);
+assert.ok(notebookHas(withdrew,'A3-21/withdraw_opinion'));
+assert.ok(!notebookHas(stoodBy,'A3-21/withdraw_opinion'));
+const resolved = walk(start('A2',{A1:sided}),{'A2-01E':'withdraw'}).history.A2;
+const clearEnd = walk(start('A3',{A1:sided,A2:resolved}),{},'A3-21');
+assert.ok(!choices(clearEnd).some(c=>c.id==='withdraw_opinion'));
