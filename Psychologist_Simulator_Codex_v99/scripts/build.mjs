@@ -1,6 +1,6 @@
 import {mkdir,readFile,readdir,copyFile,writeFile} from 'node:fs/promises';
 import {reportPages,reasons,generalReasons} from '../dist/playtest.js';
-import {achievementCatalogue,achievementImage,shareArtVersion} from '../dist/achievements.js';
+import {achievementCatalogue,achievementImage} from '../dist/achievements.js';
 import story from '../dist/story.js';
 import {cohort, concertCohort, previousCohort, previousConcertCohort, legacyAntonHighlight, recordedHighlights, endings, minPeers} from '../dist/comparison.js';
 
@@ -21,7 +21,7 @@ const shareCards=Object.fromEntries(achievementCatalogue(story).map(card=>{
   return [id,{id,title,condition,joke,metric,image:achievementImage(card),max,kind:card.skill?'skill':card.moves?'style':'completion'}];
 }));
 const shareCSS=html.match(/<link rel="stylesheet" href="\.\/([^"]+)"/)[1];
-const bindings = {shareCards,shareArtVersion,shareCSS,reportPages,reasons,generalReasons,sceneIds,noteIds,courseIds,catalog,cohort,concertCohort,previousCohort,previousConcertCohort,legacyAntonHighlight,recordedHighlights,endings,minPeers,html};
+const bindings = {shareCards,shareCSS,reportPages,reasons,generalReasons,sceneIds,noteIds,courseIds,catalog,cohort,concertCohort,previousCohort,previousConcertCohort,legacyAntonHighlight,recordedHighlights,endings,minPeers,html};
 const header = Object.entries(bindings).map(([key,value])=>'const '+key+' = '+JSON.stringify(value)+';').join('\n');
 const worker = await readFile(new URL('../worker/api.js',import.meta.url),'utf8');
 await writeFile(url('server/index.js'),header+'\n'+worker);

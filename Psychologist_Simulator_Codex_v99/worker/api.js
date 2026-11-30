@@ -87,12 +87,12 @@ function validateRows(input) {
     return {version,node,choice};
   });
 }
-async function summary(db,run,rows) {
+async function summary(db,run,rows,minimum=minPeers) {
   if (!rows.length) return [];
   const reads = rows.map(r => db.prepare(`SELECT COUNT(*) AS total, COALESCE(SUM(chosen),0) AS matched
     FROM comparison_votes WHERE version=? AND node=? AND option=? AND run<>?`).bind(r.version,r.node,r.choice,run ?? ''));
   const counts = await db.batch(reads);
-  return counts.map(({results:[r]}) => r.total < minPeers ? null : {matched:r.matched,total:r.total});
+  return counts.map(({results:[r]}) => r.total < minimum ? null : {matched:r.matched,total:r.total});
 }
 function validateEvents(input) {
   requireInput(validRun(input.run) && [cohort,previousCohort].includes(input.version) && Array.isArray(input.events) && input.events.length >= 1 && input.events.length <= 24);
@@ -145,29 +145,34 @@ async function recordFeedback(db,f) {
     .bind(f.id,f.version,f.run,f.completed,f.kind,f.purchase,f.reason,f.detail,f.review,f.location,f.context,Number(f.testRun),f.run).run();
 }
 
-function sharedAchievement(request,url) {
-  const id=url.searchParams.get('achievement');
-  const used=Number(url.searchParams.get('used')),offered=Number(url.searchParams.get('of'));
+function sharedAchievement(request,url,basePath,id,legacy=false) {
   const card=Object.hasOwn(shareCards,id) && shareCards[id];
-  if(!card || !Number.isInteger(used) || !Number.isInteger(offered) || used<1 || used>offered || offered>card.max ||
-     (card.kind==='style' && used<2) || (card.kind!=='style' && used!==offered) ||
-     (card.kind==='completion' && used!==card.max)) return new Response(null,{status:404});
+  if (!card) return new Response(null,{status:404});
+  if (legacy) {
+    const used=Number(url.searchParams.get('used')),offered=Number(url.searchParams.get('of'));
+    if (!Number.isInteger(used) || !Number.isInteger(offered) || used<1 || used>offered || offered>card.max ||
+        (card.kind==='style' && used<2) || (card.kind!=='style' && used!==offered) ||
+        (card.kind==='completion' && used!==card.max)) return new Response(null,{status:404});
+  }
   const escape=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const title=escape(card.title+' — Симулятор психолога'),condition=escape(card.condition),joke=escape(card.joke);
-  const base=new URL('.',url);
-  const picture=card.image,absolutePicture=escape(new URL(picture,base).href);
-  const address=escape(base.href+'?achievement='+id+'&used='+used+'&of='+offered+'&art='+shareArtVersion);
+  const base=new URL(basePath,url), address=escape(new URL('a/'+card.id,base).href);
+  const image=escape(new URL(card.image,base).href), title=escape(card.title), joke=escape(card.joke);
+  const previewTitle='Достижение «'+title+'»';
   const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title}</title><meta name="description" content="${joke} ${condition}">
+  <title>${title} — Симулятор психолога</title><meta name="description" content="${joke}"><link rel="canonical" href="${address}">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Симулятор психолога">
-  <meta property="og:title" content="${title}"><meta property="og:description" content="${joke} ${condition}">
-  <meta property="og:url" content="${address}"><meta property="og:image" content="${absolutePicture}">
-  <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${title}. ${joke} ${condition}">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${absolutePicture}"><meta name="twitter:image:alt" content="${title}"><link rel="stylesheet" href="./${shareCSS}"></head>
-  <body><main class="share-landing"><h1 class="sr-only">${title}</h1>
-  <img src="${picture}" width="1200" height="630" alt="${title}. ${joke} ${condition}">
-  <div class="final-actions"><a class="primary" href="${escape(base.pathname)}">Перейти к игре</a><a class="secondary" href="${picture}" download>Сохранить картинку</a></div>
-  </main></body></html>`;
+  <meta property="og:title" content="${previewTitle}"><meta property="og:description" content="${joke}">
+  <meta property="og:url" content="${address}"><meta property="og:image" content="${image}">
+  <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="420"><meta property="og:image:height" content="420">
+  <meta property="og:image:alt" content="${title}"><meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="${escape(base.pathname+shareCSS)}"></head>
+  <body><main class="share-landing">
+    <article class="shared-award" aria-labelledby="award-title">
+      <img class="shared-art" src="${escape(base.pathname)}assets/achievements/thumbs/${card.id}.webp" width="420" height="420" alt="">
+      <header class="shared-heading"><p>Достижение в игре «Симулятор психолога»</p><h1 id="award-title">${title}</h1></header>
+      <div class="shared-copy"><p class="shared-quote">${joke}</p><p class="shared-condition">${escape(card.condition)}</p></div>
+      <a class="primary shared-play" href="${escape(base.pathname)}">Перейти к игре <span aria-hidden="true">→</span></a>
+    </article></main></body></html>`;
   return new Response(request.method==='HEAD'?null:page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
 }
 
@@ -178,8 +183,9 @@ export default {
     if (!url.pathname.startsWith(basePath)) return new Response('Not found',{status:404});
     const path = url.pathname.slice(basePath.length);
     if (!path.startsWith('api/comparison/')) {
+      if (path.startsWith('a/')) return sharedAchievement(request,url,basePath,path.slice(2));
       if (path === '' || path === 'index.html') {
-        if(url.searchParams.has('achievement')) return sharedAchievement(request,url);
+        if(url.searchParams.has('achievement')) return sharedAchievement(request,url,basePath,url.searchParams.get('achievement'),true);
         return new Response(request.method === 'HEAD' ? null : html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'}});
       }
       if (!env.ASSETS) return new Response('Not found',{status:404});
@@ -191,7 +197,7 @@ export default {
     if (request.headers.get('origin') && request.headers.get('origin') !== url.origin) return json({error:'origin'},403);
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type') ?? '')) return json({error:'content-type'},415);
     const action = path.slice('api/comparison/'.length);
-    if (!['meeting','exclude','summary','feedback','events'].includes(action)) return json({error:'route'},404);
+    if (!['meeting','exclude','summary','outcomes','feedback','events'].includes(action)) return json({error:'route'},404);
     let input, packet, rows, feedback, events;
     try {
       input = await readBody(request);
@@ -201,8 +207,13 @@ export default {
       if (action === 'meeting') packet = validatedMeeting(input);
       if (action === 'exclude') requireInput(validRun(input.run));
       if (action === 'summary') rows = validateRows(input);
+      if (action === 'outcomes') {
+        rows = validateRows({...input,run:null});
+        requireInput(rows.length <= 3 && rows.every(row => row.node.endsWith('-ending')));
+      }
     } catch { return json({error:'input'},400); }
     try {
+      if (action === 'outcomes') return json({samples:await summary(env.DB,null,rows,1)});
       if (action === 'summary') return json({samples:await summary(env.DB,input.run,rows)});
       if (action === 'feedback') await recordFeedback(env.DB,feedback);
       else if (action === 'events') await recordEvents(env.DB,input.run,input.version,events);

@@ -1,4 +1,4 @@
-import {cohort, concertCohort, closing} from './comparison.js?v=22d898099c4b';
+import {cohort, concertCohort, closing} from './comparison.js?v=c0dc421056b2';
 import {libraryNotes, librarySources} from './library-notes.js?v=0601708d4840';
 import veraWording from './vera-wording-updates.js';
 import confidentialityWording from './confidentiality-wording-updates.js';

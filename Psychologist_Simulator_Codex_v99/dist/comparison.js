@@ -124,6 +124,15 @@ function decisionMemory(node, choice, state, decisions) {
   }
   return memories[node]?.[choice.id] ?? choice.label;
 }
+export function endingRow(save, meeting) {
+  if (!Object.hasOwn(endings,meeting) || !save.history[meeting]) return null;
+  const packet = save.comparison?.meetings?.[meeting];
+  const checkpoint = !packet && save.sceneCheckpoints?.findLast(c => c.active.meeting === meeting);
+  const version = packet?.version ?? checkpoint?.active.statsVersion ?? previousCohort;
+  const choice = packet?.ending ?? closing(meeting,save.history[meeting]);
+  if (!Object.hasOwn(endings[meeting],choice)) return null;
+  return {meeting,version,node:meeting+'-ending',choice,title:'Развязка',label:endings[meeting][choice],ending:true};
+}
 export function cardsFor(save, story) {
   const rows = [];
   for (const meeting of story.order) {
@@ -139,8 +148,8 @@ export function cardsFor(save, story) {
       const choice = story.nodes.find(n => n.id === d.node)?.choices.find(c => c.id === d.choice);
       if (choice) rows.push({meeting,version,node:d.node,choice:d.choice,title:decisionTitle(d.node,d.choice,save.history?.[meeting]) ?? titles[d.node],label:decisionMemory(d.node,choice,save.history?.[meeting],decisions)});
     }
-    const ending = packet?.ending ?? closing(meeting,save.history[meeting]);
-    if (endings[meeting]?.[ending]) rows.push({meeting,version,node:meeting+'-ending',choice:ending,title:'Развязка',label:endings[meeting][ending],ending:true});
+    const row = endingRow(save,meeting);
+    if (row) rows.push(row);
   }
   return rows;
 }

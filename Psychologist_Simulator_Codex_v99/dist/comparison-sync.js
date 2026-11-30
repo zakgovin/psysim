@@ -90,10 +90,12 @@ export function comparisonSync(storage, currentRun, send=requestComparison) {
   function flush() {
     if (active) { again = true; return active; }
     clearTimeout(timer);
-    active = drain().catch(()=>{}).finally(()=>{
-      active=null;
-      if (again) { again=false; flush(); }
-    });
+    active = (async () => {
+      do {
+        again = false;
+        await drain();
+      } while (again);
+    })().catch(()=>{}).finally(()=>{active=null;});
     return active;
   }
   function forgetSent(run) {

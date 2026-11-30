@@ -56,14 +56,17 @@ d.choice=d.options.find(id=>id!=='scale');
 assert.ok(!earnedAchievements(missed,DATA).some(c=>c.skill==='scaling'));
 const noCourses=await reachFinal(0);
 assert.ok(!earnedAchievements(noCourses,DATA).some(c=>c.skill));
-for(const card of earned) {
+for(const card of catalogue) {
   const link=achievementURL(card,'https://fixture.example');
   const request=()=>new Request(link);
   const page=await worker.fetch(request(),{});assert.equal(page.status,200);
   const markup=await page.text();
-  assert.ok(markup.includes('content="'+card.title+' — Симулятор психолога"'));
+  assert.ok(markup.includes('property="og:title" content="Достижение «'+card.title+'»"'));
   assert.ok(markup.includes('/assets/achievements/'+card.id+'.jpg'));
-  assert.ok(markup.includes(card.joke+' '+card.condition));
+  assert.ok(markup.includes('property="og:description" content="'+card.joke+'"'));
+  assert.ok(markup.includes('<h1 id="award-title">'+card.title+'</h1>'));
+  assert.ok(markup.includes('<p class="shared-condition">'+card.condition+'</p>'));
+  assert.ok(!markup.includes('download') && !markup.includes('Сохранить картинку'));
   assert.ok(!markup.includes('<p>'+card.metric));
   assert.ok(markup.includes('href="/"'));assert.ok(!markup.includes(result.profile.name));
   assert.ok(!link.includes(result.comparison.run));assert.ok(!markup.includes('app.js'));
@@ -72,13 +75,19 @@ const origin='https://fixture.example';
 const site = origin+'/psysim/';
 const mounted = {BASE_PATH:'/psysim/'};
 const mountedLink = achievementURL(scale,site+'index.html?old=yes');
-assert.equal(new URL(mountedLink).pathname,'/psysim/');
+assert.equal(mountedLink,site+'a/'+scale.id);
 const mountedPage = await worker.fetch(new Request(mountedLink),mounted);
 assert.equal(mountedPage.status,200);
 const mountedHTML = await mountedPage.text();
 assert.ok(mountedHTML.includes('href="/psysim/"'));
 assert.ok(mountedHTML.includes('content="'+site+'assets/achievements/'+scale.id+'.jpg'));
-assert.ok(mountedHTML.includes('content="'+site+'?achievement='+scale.id));
+assert.ok(mountedHTML.includes('property="og:url" content="'+mountedLink+'"'));
+assert.ok(mountedHTML.includes('rel="stylesheet" href="/psysim/style.css?v='));
+const oldLink=site+'?achievement='+scale.id+'&used='+scale.used+'&of='+scale.offered+'&art=4';
+const previousCard=await worker.fetch(new Request(oldLink),mounted);
+assert.equal(previousCard.status,200);
+assert.equal(await previousCard.text(),mountedHTML);
+assert.equal((await worker.fetch(new Request(site+'a/unknown'),mounted)).status,404);
 const assetResponse = await worker.fetch(new Request(site+'style.css?v=123'),{
   ...mounted, ASSETS:{fetch:req=>new Response(req.url)}
 });
@@ -89,15 +98,12 @@ for(const query of ['achievement=unknown','achievement=skill-scaling&used=1&of=2
 }
 assert.equal((await worker.fetch(new Request(achievementURL(scale,origin),{method:'HEAD'}),{})).body,null);
 let payload,clipboardCalls=0;
-const file={type:'image/jpeg'};
-assert.equal(await shareAchievement(scale,origin,{share:async v=>{payload=v;},canShare:()=>true},file),'shared');
-assert.ok(payload.text===scale.joke+'\n'+scale.condition);
-assert.equal(payload.url,achievementURL(scale,origin));assert.equal(payload.files[0],file);
-assert.equal(await shareAchievement(scale,origin,{share:async v=>{payload=v;},canShare:v=>!!v.files&&!v.url},file),'shared');
-assert.ok(payload.text.includes(achievementURL(scale,origin)));assert.equal(payload.files[0],file);
-assert.equal(await shareAchievement(single,origin,{share:async v=>{payload=v;}}),'shared');assert.ok(payload.text===single.joke+'\n'+single.condition);
+assert.equal(await shareAchievement(scale,origin,{share:async v=>{payload=v;},canShare:()=>true}),'shared');
+assert.deepEqual(payload,{url:achievementURL(scale,origin)});
+assert.equal(await shareAchievement(single,origin,{share:async v=>{payload=v;}}),'shared');
+assert.deepEqual(payload,{url:achievementURL(single,origin)});
 assert.equal(await shareAchievement(single,origin,{share(){throw new DOMException('cancel','AbortError');},clipboard:{writeText(){clipboardCalls++;}}}),'cancelled');
 assert.equal(clipboardCalls,0);
-assert.equal(await shareAchievement(scale,origin,{clipboard:{writeText(s){assert.ok(s.includes(achievementURL(scale,origin)));}}}),'copied');
+assert.equal(await shareAchievement(scale,origin,{clipboard:{writeText(s){assert.equal(s,achievementURL(scale,origin));}}}),'copied');
 assert.equal(await shareAchievement(scale,origin,{}),'manual');
 console.log('Verified multiple earned cards, skill frequency, missing histories, link previews, native sharing, cancellation and fallback.');

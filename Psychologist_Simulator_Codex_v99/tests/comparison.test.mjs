@@ -73,6 +73,20 @@ const last=cards.find(r=>r.node==='M3-ending');
 const counts=async(id=null)=>(await call('summary',{run:id,rows:[skill,last]})).samples;
 await call('meeting',pack(run,'M2'));await call('meeting',pack(run,'M2'));
 assert.deepEqual(await counts(),[null,null]);
+// The final client cards count all eligible runs, including the first player's own run.
+const outcomeCounts=async (...rows)=>(await call('outcomes',{rows})).samples;
+assert.deepEqual(await outcomeCounts(last),[null]);
+await call('outcomes',{rows:[skill]},400);
+const first=crypto.randomUUID();
+const otherEnding={...last,choice:last.choice==='pause'?'continue':'pause'};
+await call('meeting',pack(first,'M3'));
+await call('meeting',pack(first,'M1'));
+assert.deepEqual(await outcomeCounts(last),[null]);
+await call('meeting',pack(first,'M2'));
+await call('meeting',pack(first,'M2'));
+assert.deepEqual(await outcomeCounts(last,otherEnding),[{matched:1,total:1},{matched:0,total:1}]);
+await call('exclude',{run:first});
+assert.deepEqual(await outcomeCounts(last),[null]);
 const peers=[];
 for (let i=0;i<minPeers;i++) {
   const id=crypto.randomUUID();peers.push(id);

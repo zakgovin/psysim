@@ -112,35 +112,18 @@ export function earnedAchievements(save,story) {
   }
   return earned.length ? earned : [{...completion,used:save.completed.length,offered:story.order.length}];
 }
-export const shareArtVersion = '4';
 export function achievementImage(card) {
-  return './assets/achievements/'+card.id+'.jpg?v='+shareArtVersion;
+  return 'assets/achievements/'+card.id+'.jpg?v=5';
 }
 export function achievementURL(card,baseURL) {
-  const url=new URL('.',baseURL);
-  url.searchParams.set('achievement',card.id);
-  url.searchParams.set('used',card.used);
-  url.searchParams.set('of',card.offered);
-  url.searchParams.set('art',shareArtVersion);
-  return url.href;
+  return new URL('a/'+card.id,baseURL).href;
 }
-export async function shareAchievement(card,baseURL,platform,file) {
-  const url=achievementURL(card,baseURL),title=card.title+' — Симулятор психолога';
-  const text=card.joke+'\n'+card.condition;
-  const data={title,text,url};
-  if(file && platform.share && platform.canShare) {
-    // Some native targets accept the picture and text but reject a separate URL.
-    const picture=[{...data,files:[file]},{title,text:text+'\n'+url,files:[file]},{files:[file]}]
-      .find(candidate=>platform.canShare(candidate));
-    if(picture) {
-      try {await platform.share(picture);return 'shared';}
-      catch(error) {if(error.name==='AbortError')return 'cancelled';}
-    }
-  }
-  if(platform.share && (!platform.canShare || platform.canShare(data))) {
-    try {await platform.share(data);return 'shared';}
+export async function shareAchievement(card,baseURL,platform) {
+  const url=achievementURL(card,baseURL);
+  if (platform.share && (!platform.canShare || platform.canShare({url}))) {
+    try {await platform.share({url});return 'shared';}
     catch(error) {if(error.name==='AbortError')return 'cancelled';}
   }
-  try {await platform.clipboard.writeText(title+'\n'+text+'\n'+url);return 'copied';}
+  try {await platform.clipboard.writeText(url);return 'copied';}
   catch {return 'manual';}
 }

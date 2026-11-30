@@ -1,9 +1,9 @@
-import {earnedAchievements,achievementImage,achievementURL,shareAchievement} from './achievements.js?v=147c9326db04';
+import {earnedAchievements,achievementURL,shareAchievement} from './achievements.js?v=739b70ff34ac';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
-import {cohort,cardsFor,closing,endings,minPeers} from './comparison.js?v=22d898099c4b';
-import {comparisonSync,requestComparison} from './comparison-sync.js?v=bdee89c698f4';
+import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
+import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=a20ba9fda3e9';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=6de7ef132216';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=3462c086aee5';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -151,7 +151,7 @@ try {sharedStats=comparisonSync(window.localStorage,()=>save?.comparison?.run);}
 function syncReports() {
   try {sharedStats.stage(save);void sharedStats.flush();} catch {}
 }
-window.addEventListener('online',syncReports);
+window.addEventListener('online',()=>{syncReports();showOutcomeStats(true);});
 document.addEventListener('visibilitychange',syncReports);
 function dispatch(action,revision=save?.revision){
   if(!save||revision!==save.revision)return;
@@ -331,43 +331,21 @@ function catalog(type){
 function notebookHTML(client){const p=people[client],notes=save.notebook.filter(n=>n.client===client);const meetings=[...new Set(notes.map(n=>n.meeting))].reverse();return `<div class="tabs" role="group" aria-label="Клиенты">${Object.entries(people).map(([k,p])=>`<button class="tab ${client===k?'selected':''}" data-client="${k}" aria-pressed="${client===k}">${p.name}</button>`).join('')}</div><h2>${p.full}</h2>${notes.length?meetings.map(m=>`<section class="notes-group"><h3>${m[1]==='0'?'При записи на приём':'Встреча '+m[1]}</h3><ul>${notes.filter(n=>n.meeting===m).map(n=>`<li>${speech(n.text)}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Записей пока нет. Они появятся по мере разговора.</p>'}`;}
 function notebookPage(){shell(`<section class="reading-column">${pageHead('Блокнот','notebook')}${notebookHTML(noteClient)}${save.tutorial.stage==='notebook'?`<div class="paper tutorial-note"><p>${helpText.notebook}</p><button class="primary" data-tutorial-next>Вернуться в кабинет</button></div>`:''}</section>`);document.querySelectorAll('[data-client]').forEach(b=>b.onclick=()=>{noteClient=b.dataset.client;notebookPage();});}
 function receipt(){const p=people[save.receipt.meeting[0]];shell(`<section class="receipt"><p class="eyebrow">Встреча ${save.receipt.meeting[1]}. ${p.name}</p><h1>На сегодня всё.</h1><p class="intro">Разговор завершён. Записи остались в Блокноте.</p><div class="amount">+1 000 ₽</div><p class="quiet">Свободные средства после расходов на жизнь и работу.</p><div class="rule"></div><p class="quiet">Можно открыть заметки или пройти обучение перед следующей встречей.</p><button class="primary" data-receipt aria-keyshortcuts="D ArrowRight Space">${save.completed.length===9?'Завершить этап':'Вернуться в кабинет'} ${icon('arrow')}</button></section>`);}
-const shareFiles=new Map();
-function prepareShareFiles(cards) {
-  if(!navigator.share || !navigator.canShare || typeof File==='undefined') return;
-  for (const card of cards) {
-    const button=app.querySelector(`[data-system-share="${card.id}"]`);
-    if (!button) continue;
-    if (!shareFiles.has(card.id)) {
-      const ready=fetch(achievementImage(card)).then(async response=>{
-        if (!response.ok) return null;
-        return new File([await response.blob()],card.id+'.jpg',{type:'image/jpeg'});
-      }).catch(()=>null);
-      shareFiles.set(card.id,ready);
-    }
-    button.disabled=true;
-    shareFiles.get(card.id).then(file=>{
-      button.disabled=false;
-      button.onclick=()=>sendCard(card,button,file);
-    });
-  }
-}
-async function sendCard(card,button,file) {
-  const state=await shareAchievement(card,document.baseURI,navigator,file);
+async function sendCard(card,button) {
+  const state=await shareAchievement(card,document.baseURI,navigator);
   if(state==='copied')toast('Ссылка скопирована');
   if(state==='manual')button.parentElement.querySelector('[data-copy-card]').click();
 }
 function shareWidget(card) {
   const url=achievementURL(card,document.baseURI);
-  const msg='Моё достижение в игре «Симулятор психолога» — «'+card.title+'». '+card.joke+' '+card.condition;
   const links=[
     ['ВКонтакте','https://vk.com/share.php?'+new URLSearchParams({url})],
-    ['Telegram','https://t.me/share/url?'+new URLSearchParams({url,text:msg})],
-    ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:msg+' '+url})]
+    ['Telegram','https://t.me/share/url?'+new URLSearchParams({url})],
+    ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:url})]
   ];
   return `<details class="share-widget"><summary>Поделиться</summary><div class="share-targets">
     ${links.map(([name,address])=>`<a class="secondary" target="_blank" rel="noopener noreferrer" href="${esc(address)}">${name}</a>`).join('')}
     ${typeof navigator.share==='function'?`<button class="secondary" data-system-share="${esc(card.id)}">Другие приложения</button>`:''}
-    <a class="text-button" href="${esc(achievementImage(card))}" download="${esc(card.id)}.jpg">Сохранить картинку</a>
     <button class="text-button" data-copy-card="${esc(card.id)}">Скопировать ссылку</button>
     <input aria-label="Ссылка на достижение" readonly hidden value="${esc(url)}"></div></details>`;
 }
@@ -381,11 +359,11 @@ function achievementList(cards) {
 const resultPortraits={M:'marina',A:'anton',V:'vera'};
 function outcomeCard(outcome) {
   const {meeting,achieved,detail}=outcome, id=meeting[0];
-  const ending=endings[meeting][closing(meeting,save.history[meeting])];
+  const ending=endingRow(save,meeting);
   return `<article class="client-outcome">
     <header><div class="outcome-portrait"><img src="./assets/results/${resultPortraits[id]}-portrait.webp" width="384" height="384" alt=""></div>
     <div><h3>${esc(people[id].full)}</h3><p class="outcome-state${achieved?' is-achieved':''}">${achieved?'Цель согласована':'Работа не завершена'}</p></div></header>
-    <p class="outcome-story">${esc(detail)}</p><p class="outcome-ending">${esc(ending)}</p></article>`;
+    <p class="outcome-story">${esc(detail)}</p>${ending ? `<p class="outcome-ending">${esc(ending.label)}</p><div class="outcome-stats" data-outcome-stats="${meeting}"></div>` : ''}</article>`;
 }
 let finalSurvey=null, comparisonRead=null;
 function reviewThanks(){
@@ -440,15 +418,13 @@ function finalScreen(){
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
-    <nav class="result-links" aria-label="Разделы итогов"><span class="result-nav-label" aria-hidden="true">Разделы итогов</span><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#comparison-title">Решения</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a></div></nav>
+    <nav class="result-links" aria-label="Разделы итогов"><span class="result-nav-label" aria-hidden="true">Разделы итогов</span><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a></div></nav>
     <section aria-labelledby="clients-title"><h2 id="clients-title" tabindex="-1">Клиенты</h2>
       <div class="outcomes-grid">${outcomes.map(outcomeCard).join('')}</div></section>
-    <section class="final-decisions" aria-labelledby="comparison-title"><h2 id="comparison-title" tabindex="-1">Решения</h2>
-      <div data-final-comparison></div></section>
     ${achievementList(cards)}
     ${finalSurvey.sent?'<section class="feedback-page"><h2 id="feedback-title" tabindex="-1">Отзыв</h2><p role="status">Спасибо за отзыв!</p></section>':feedbackMarkup(finalSurvey,true)}</div>`, 'Итоги');
   if(!finalSurvey.sent)bindFeedback(finalSurvey,true);
-  showComparison();
+  showOutcomeStats();
   bindResultNav();
   for(const button of app.querySelectorAll('[data-copy-card]'))button.onclick=async()=>{
     const field=button.parentElement.querySelector('input');
@@ -457,60 +433,53 @@ function finalScreen(){
   };
   for(const button of app.querySelectorAll('[data-system-share]')) {
     const card=cards.find(c=>c.id===button.dataset.systemShare);
-    button.onclick=()=>sendCard(card,button,null);
+    button.onclick=()=>sendCard(card,button);
   }
-  prepareShareFiles(cards);
 }
 const peerNumber=new Intl.NumberFormat('ru-RU');
-function comparisonChart({matched,total},ending) {
+function outcomeChart({matched,total}) {
   const ratio=100*matched/total;
+  const players=total%10===1 && total%100!==11 ? 'игрока' : 'игроков';
   const percent=ratio>0 && ratio<1?'&lt;1':ratio>99 && ratio<100?'&gt;99':Math.round(ratio);
-  return `<div class="decision-stat"><div class="stat-figures">
-    <strong>${percent}<span>%</span></strong><span class="stat-description">${ending?'та же развязка':'выбрали так же'}</span>
-    <small>${peerNumber.format(matched)} из ${peerNumber.format(total)}</small></div>
-    <div class="decision-bar" aria-hidden="true"><span style="width:${ratio}%"></span></div></div>`;
+  return `<div class="stat-figures"><span>Такая же развязка</span><strong>${percent}%</strong></div>
+    <div class="outcome-bar" aria-hidden="true"><span style="width:${ratio}%"></span></div>
+    <small>У ${peerNumber.format(matched)} из ${peerNumber.format(total)} ${players}</small>`;
 }
-function showComparison(retry=false) {
-  const container=app.querySelector('[data-final-comparison]');
-  if (!container) return;
+async function readOutcomeStats(read) {
+  try {
+    // The first player's last meeting may still be waiting to reach the server.
+    sharedStats?.stage(save);
+    await sharedStats?.flush();
+    const rows=read.rows.map(({version,node,choice})=>({version,node,choice}));
+    const {samples}=await requestComparison('outcomes',{rows},read.controller.signal);
+    if (!Array.isArray(samples) || samples.length!==rows.length || !samples.every(s=>s===null ||
+        (Number.isSafeInteger(s.total) && s.total>0 && Number.isSafeInteger(s.matched) &&
+         s.matched>=0 && s.matched<=s.total))) throw new Error('Invalid outcome counts');
+    read.samples=samples;
+  } catch {read.failed=true;}
+  if (comparisonRead===read) showOutcomeStats();
+}
+function showOutcomeStats(retry=false) {
+  const slots=Array.from(app.querySelectorAll('[data-outcome-stats]'));
+  if (!slots.length) return;
   const run=save.comparison?.run ?? null;
   if (!comparisonRead || comparisonRead.run!==run || retry) {
     comparisonRead?.controller.abort();
-    const rows=cardsFor(save,DATA);
-    if (!rows.length) {
-      comparisonRead=null;
-      container.innerHTML='<p class="stats-notice" role="status">В этом прохождении нет сохранённых решений для сравнения.</p>';
-      return;
-    }
-    const read={run,rows,controller:new AbortController(),loading:true};
-    comparisonRead=read;
-    requestComparison('summary',{run,rows:rows.map(({version,node,choice})=>({version,node,choice}))},read.controller.signal)
-      .then(({samples})=>{
-        if(!Array.isArray(samples)||samples.length!==rows.length||!samples.every(sample=>sample===null ||
-          (Number.isSafeInteger(sample?.total) && sample.total>=minPeers && Number.isSafeInteger(sample.matched) &&
-           sample.matched>=0 && sample.matched<=sample.total)))throw new Error();
-        read.samples=samples;
-      }).catch(()=>{read.failed=true;}).finally(()=>{
-        read.loading=false;if(comparisonRead===read)showComparison();
-      });
+    comparisonRead={run,rows:slots.map(slot=>endingRow(save,slot.dataset.outcomeStats)),controller:new AbortController()};
+    void readOutcomeStats(comparisonRead);
   }
   const read=comparisonRead;
-  const hasChart=read.samples?.some(sample=>sample!==null);
-  let status='';
-  if(read.failed)status='<p class="stats-notice" role="status">Статистика пока недоступна. <button class="text-button" data-retry-comparison>Попробовать ещё раз</button></p>';
-  else if(read.loading)status='<p class="stats-notice" role="status">Загружаем статистику…</p>';
-  else if(!hasChart)status=`<p class="stats-notice" role="status">Пока мало игроков для сравнения.</p>`;
-  const legend=hasChart?'<div class="stats-legend"><span><i class="legend-match"></i>Совпало с вами</span><span><i class="legend-other"></i>Другой результат</span></div>':'';
-  container.innerHTML=status+legend+Object.entries(people).map(([id,person])=>{
-    const rows=read.rows.map((row,i)=>{
-      if(row.meeting[0]!==id)return '';
-      const sample=read.samples?.[i];
-      const chart=sample?comparisonChart(sample,row.ending):hasChart?'<p class="stat-pending">Пока мало данных</p>':'';
-      return `<li class="decision-row"><div class="decision-copy"><h4>${esc(row.title)}</h4><p>${speech(row.label)}</p></div>${chart}</li>`;
-    }).join('');
-    return rows?`<section class="decision-group"><h3>${esc(person.name)}</h3><ul class="decision-rows${hasChart?' with-charts':''}">${rows}</ul></section>`:'';
-  }).join('');
-  container.querySelector('[data-retry-comparison]')?.addEventListener('click',()=>showComparison(true));
+  for (const [i,slot] of slots.entries()) {
+    if (read.failed) {
+      slot.innerHTML='<small>Статистика недоступна.</small> <button class="text-button" type="button">Повторить</button>';
+      slot.querySelector('button').onclick=()=>showOutcomeStats(true);
+    } else if (!read.samples) {
+      slot.textContent='Загружаем статистику…';
+    } else {
+      const sample=read.samples[i];
+      slot.innerHTML=sample ? outcomeChart(sample) : '<small>Пока нет завершённых прохождений по этому клиенту.</small>';
+    }
+  }
 }
 
 function openModal(title,body){modalReturn=document.activeElement;modal.innerHTML=`<header class="modal-header"><h2>${esc(title)}</h2><button class="close" aria-label="Закрыть">${icon('close')}</button></header><div class="modal-body">${body}</div>`;modal.querySelector('.close').onclick=closeModal;if(!modal.open)modal.showModal();modal.scrollTop=0;}
