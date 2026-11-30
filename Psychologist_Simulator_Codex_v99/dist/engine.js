@@ -8,9 +8,9 @@ import m2Wording from './m2-wording-updates.js?v=cf93777ae720';
 import a2Wording from './a2-wording-updates.js?v=3559b25e81ab';
 import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
-import veraFinalNotes from './v3-notebook-updates.js?v=0e959a386a35';
+import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=7d8eb0be4ccf';
+import story from './story.js?v=d44fec3bea8b';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -58,7 +58,7 @@ export function speakerName(speaker, save) {
   return name === client ? 'Вы (' + name + ')' : name;
 }
 export function form(text,gender) {return text.replace(/\{\{([^|{}]+)\|([^{}]+)\}\}/g,(_,m,f)=>gender==='female'?f:m);}
-export function fresh() {return {format:1,choiceRevision:2,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
+export function fresh() {return {format:1,choiceRevision:3,storyVersion:story.version,revision:0,profile:null,completed:[],history:{},balance:0,courses:[],ownedNotes:story.library.filter(x=>x.price===0).map(x=>x.id),reading:{},notebook:appointmentNotes(),tutorial:{stage:"library",libraryVisited:false,notebookVisited:false},active:null,receipt:null,sceneCheckpoints:[],settings:{large:false,developer:false}};}
 function appointmentNotes(){return ['M1-00','A1-00','V1-00'].flatMap(id=>(nodes[id].notebook||[]).map(text=>({client:id[0],meeting:id[0]+'0',source:'appointment',text})));}
 // Refresh just the currently displayed V2 block without replaying decisions or granting notes twice.
 function refreshVeraMeeting(active) {
@@ -296,6 +296,43 @@ function refreshSavedDialogue(save) {
   save.choiceRevision = 2;
 }
 
+function restoreConsultationExamples(save) {
+  // Notebook entries are committed after a choice's dialogue; checkpoints only know earlier entries.
+  const evening = save.notebook.findIndex(note => note.source === 'A1-07/stay');
+  const timeSlot = save.notebook.findIndex(note => note.source === 'V2-R-A/ask');
+  const revised = new Set(['A1-07/stay','A2-02/words','A2-03','M2-00','M2-02','M2-03','M2-X3',
+    'M2-X4/example','M2-06/home','M3-X3','M3-03','M3-06','V2-06/speak','V2-06B','V3-00','V3-07N']);
+  for (const snapshot of [save, ...save.sceneCheckpoints]) {
+    const length = snapshot.notebookLength ?? save.notebook.length;
+    const recalled = evening >= 0 && evening < length;
+    const suggested = timeSlot >= 0 && timeSlot < length;
+    if (snapshot.history?.A1) snapshot.history.A1.home_evening_recalled ??= recalled;
+    if (snapshot.history?.V2) snapshot.history.V2.time_slot_suggested ??= suggested;
+    const a = snapshot.active;
+    if (!a) continue;
+    if (a.meeting === 'A1') a.state.home_evening_recalled ??= recalled;
+    if (a.meeting === 'A2' || a.meeting === 'A3') a.state.a1_home_evening_recalled ??= recalled;
+    if (a.meeting === 'V2') a.state.time_slot_suggested ??= suggested;
+    if (a.meeting === 'V3') a.state.v2_time_slot_suggested ??= suggested;
+    const source = a.phase === 'dialogue' ? a.node + '/' + a.pending : a.node;
+    if (!revised.has(source)) continue;
+    const block = nodes[a.node];
+    const script = a.phase === 'dialogue' ? block.choices.find(c => c.id === a.pending).dialogue : block.lines;
+    const visible = script.filter(line => matches(line.when,a.state));
+    if (a.phase === 'choice') {
+      if (visible.length) a.context = visible.at(-1);
+    } else if (visible.length) {
+      const old = a.queue[a.index];
+      const index = visible.findIndex(line => line.text === old?.text && line.speaker === old.speaker);
+      // An opening recap removed from M2-02 leads straight to the quoted request.
+      a.index = index >= 0 ? index : a.node === 'M2-02' ? 0 : Math.min(a.index,visible.length-1);
+      a.queue = visible;
+      if (a.node === 'M2-X3' && a.phase === 'lines') a.queuedNotes = [...block.notebook];
+    }
+  }
+  save.choiceRevision = 3;
+}
+
 function restoreContactNote(save) {
   const index=save.notebook.findIndex(n=>n.source==='A1-12' && n.text==='Вопрос Антона о контакте психолога с Ольгой остался открытым.');
   const answered=snapshot=>(snapshot?.history?.A1 ?? (snapshot?.active?.meeting==='A1' ? snapshot.active.state : null))?.closing==='leave';
@@ -436,6 +473,7 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
   }
   if (!s.choiceRevision) refreshChoiceRevision(s);
   if (s.choiceRevision === 1) refreshSavedDialogue(s);
+  if (s.choiceRevision === 2) restoreConsultationExamples(s);
   restoreContactNote(s);
   for (const active of [s.active,...s.sceneCheckpoints.map(cp=>cp.active)]) {
     if (active?.node==='A3-21' && active.phase==='choice') {

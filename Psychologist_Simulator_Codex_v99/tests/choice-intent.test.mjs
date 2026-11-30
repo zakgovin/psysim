@@ -206,3 +206,14 @@ for (const active of [previousGoodbye.active, previousGoodbye.sceneCheckpoints.a
   active.queue[3].text = 'Да, я {{поторопился|поторопилась}} с выводом про уход.';
 }
 assert.deepEqual(migrate(previousGoodbye),goodbye);
+
+// Older campaigns share the everyday_loss flag. Only the specific memory of the shoes
+// has a corresponding notebook entry, including when the game resumes between meetings.
+for (const pick of ['stay','own']) {
+  const old = walk(start('A1'),{'A1-05':'experience','A1-07':pick});
+  old.choiceRevision = 2;
+  delete old.history.A1.home_evening_recalled;
+  const resumed = migrate(old);
+  assert.equal(resumed.history.A1.home_evening_recalled,pick === 'stay');
+  assert.deepEqual(migrate(resumed),resumed);
+}

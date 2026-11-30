@@ -212,3 +212,50 @@ for (const plan of ['none','short']) {
   assert.equal(a3.lines['A3-22'].some(line => line.includes('как в понедельник')),called);
   assert.equal(a3.lines['A3-22'].some(line => line.includes('позвоню ли я ему сам')),!called);
 }
+
+// Remembering daily contact and telling the story about the shoes are different disclosures.
+for (const choice of ['stay','own']) {
+  const first = session('A1',{'A1-05':'experience','A1-06':'now','A1-07':choice});
+  const second = session('A2',{'A2-02':'words','A2-02T':'verify'},{A1:first.state});
+  assert.ok(first.state.everyday_loss);
+  assert.equal(second.lines['A2-03'].some(t => t.includes('кеды в коридоре')),choice === 'stay');
+  if (choice === 'stay') assert.match(first.lines['A1-07'].at(-1),/будет ли чай/);
+  assert.equal(second.lines['A2-02'].some(t => t.includes('на этой неделе когда')),second.state.expectation !== 'episode');
+}
+
+// When Vera has already suggested ten minutes, the corridor rehearsal and its note are skipped.
+// Waiting for the completed slides was a possible plan. Choosing to speak sooner changes it.
+for (const review of ['ask','check']) {
+  const v2 = session('V2',{'V2-04':'ambivalence','V2-04A':'protect','V2-R-A':review,'V2-05':'check','V2-06':'speak'},{},['ambivalence']);
+  assert.ok(v2.lines['V2-K-A'].includes('Когда доделаю свою часть. Будет что показать, да и вопросы уже будут конкретные.'));
+  assert.ok(v2.lines['V2-06'].some(t => t.includes('Лучше спрошу заранее')));
+  assert.equal(Boolean(v2.offered['V2-05A']),review !== 'ask');
+  assert.equal(v2.game.notebook.some(n => n.source === 'V2-05A'),review !== 'ask');
+  assert.ok(v2.game.notebook.some(n => n.source === 'V2-06/speak' && n.text.includes('пока слайды ещё в работе')));
+}
+
+// Rehearsing how to ask for time does not mean rehearsing the actual question.
+for (const rehearsal of ['feeling','specific']) {
+  const v2 = session('V2',{'V2-05':'label','V2-05A':'request','V2-06':'scope','V2-06A':rehearsal});
+  assert.ok(v2.state.time_request_known);
+  assert.equal(v2.lines['V2-06B'].some(t => t.includes('не подбирать точных слов')),rehearsal === 'feeling');
+  const v3 = session('V3',{},{V2:v2.state});
+  assert.equal(v3.lines['V3-00'].some(t => t.startsWith('Слова мы с вами подобрали')),rehearsal === 'specific');
+}
+
+const observedRequest = session('M1',{'M1-10':'observe','M1-11O':'fit','M1-12':'respond'});
+for (const entry of ['plan','listen']) {
+  const m2 = session('M2',{'M2-01':entry,'M2-X4':'example','M2-06':'home'},{M1:observedRequest.state});
+  assert.equal(m2.lines['M2-02'][0].startsWith('Он написал:'),entry === 'plan');
+  assert.match(m2.lines['M2-X4'].at(-1),/тогда отвечу/);
+  assert.ok(m2.game.notebook.some(n => n.source === 'M2-X4/example' && n.text.includes('попробовала ответить')));
+  assert.ok(m2.lines['M2-06'].some(t => t.includes('дома с Ильёй')));
+}
+
+for (const review of ['keep','open']) {
+  const m3 = session('M3',{'M3-01':'relieve','M3-01R':'keep','M3-02':'body','M3-T-load':'capacity','M3-05P':review});
+  assert.match(m3.lines['M3-03'].join(' '),/ждала, когда мама ответит про доставку/);
+  assert.equal(m3.state.pressure_pending,review === 'keep');
+  assert.equal(m3.lines['M3-05P'].some(t => t.includes('беру этот совет обратно')),review === 'open');
+  assert.ok(!m3.lines['M3-06'].some(t => t.includes('Мой совет вам не подошёл')));
+}
