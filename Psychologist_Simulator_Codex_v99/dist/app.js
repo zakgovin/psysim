@@ -572,15 +572,6 @@ function settingsPage() {
    <section class="settings-page">
      <h1>Настройки</h1>
      <div class="settings-grid">
-       <section class="settings-group" aria-labelledby="keyboard-heading">
-         <h2 id="keyboard-heading">Управление с клавиатуры</h2>
-         <dl class="keyboard-controls">
-           <div><dt>Следующая реплика или выход с экрана итогов</dt><dd><kbd>D</kbd><kbd aria-label="Стрелка вправо">→</kbd><kbd>Пробел</kbd></dd></div>
-           <div><dt>Вариант выше</dt><dd><kbd>W</kbd><kbd aria-label="Стрелка вверх">↑</kbd></dd></div>
-           <div><dt>Вариант ниже</dt><dd><kbd>S</kbd><kbd aria-label="Стрелка вниз">↓</kbd></dd></div>
-           <div><dt>Подтвердить ответ</dt><dd><kbd>Пробел</kbd></dd></div>
-         </dl>
-       </section>
        <section class="settings-group" aria-labelledby="text-size-heading">
          <h2 id="text-size-heading">Размер текста</h2>
          <label class="settings-toggle"><input type="checkbox" id="large-text" ${save.settings.large ? 'checked' : ''}>Увеличенный текст</label>
@@ -589,6 +580,15 @@ function settingsPage() {
            <div class="paper dialogue"><p class="line">Я хочу лучше понять, что со мной происходит. С чего мы можем начать?</p></div>
            <div class="choice preview-choice">Что сейчас беспокоит вас больше всего?</div>
          </div>
+       </section>
+       <section class="settings-group settings-keyboard" aria-labelledby="keyboard-heading">
+         <h2 id="keyboard-heading">Управление с клавиатуры</h2>
+         <dl class="keyboard-controls">
+           <div><dt>Следующая реплика или выход с экрана итогов</dt><dd><kbd>D</kbd><kbd aria-label="Стрелка вправо">→</kbd><kbd>Пробел</kbd></dd></div>
+           <div><dt>Вариант выше</dt><dd><kbd>W</kbd><kbd aria-label="Стрелка вверх">↑</kbd></dd></div>
+           <div><dt>Вариант ниже</dt><dd><kbd>S</kbd><kbd aria-label="Стрелка вниз">↓</kbd></dd></div>
+           <div><dt>Подтвердить ответ</dt><dd><kbd>Пробел</kbd></dd></div>
+         </dl>
        </section>
        <section class="settings-group" aria-labelledby="testing-heading">
          <h2 id="testing-heading">Для тестирования</h2>

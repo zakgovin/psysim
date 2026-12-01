@@ -81,7 +81,8 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
 
 .settings-page{max-width:760px;margin:auto}
 .settings-page>h1{margin:18px 0 28px}
-.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:16px}
+.settings-grid{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:16px}
+.settings-keyboard{grid-column:1}
 .settings-group{min-width:0;padding:20px;background:#fff8ef;border:1px solid var(--line);border-radius:8px}
 .settings-group h2{font-size:26px;line-height:1.15;margin:0 0 12px}
 .keyboard-controls{margin:0}
