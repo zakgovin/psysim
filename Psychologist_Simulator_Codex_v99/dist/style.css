@@ -331,13 +331,18 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
   .outcome-bar>span{forced-color-adjust:none;background:Highlight}
 }
 
-/* Keep a view of the client's face even with enlarged type and long replies. */
-@media (orientation:portrait) and (max-width:760px) {
-  .novel.session .vn-bottom {
-    max-height:calc(60dvh - 90px - env(safe-area-inset-bottom));
-    overflow-y:auto;
-    overscroll-behavior-y:contain;
+/* Let long reply lists grow over the scene before scrolling between the screen controls. */
+.reply-scroll-cue{display:none}
+@media (max-width:760px), (orientation:landscape) and (pointer:coarse) and (max-height:500px) {
+  .novel.session .reply-panel{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+  .reply-scroll{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+  .reply-scroll-cue:not([hidden]){
+    display:inline-flex;align-self:center;align-items:center;justify-content:center;gap:.55rem;
+    flex:none;min-height:44px;padding:.3rem 1rem;margin:0;
+    color:var(--psych-ink);background:var(--paper);border:1px solid var(--psych-ink);border-radius:1.5rem;
+    font-family:inherit;font-size:.94em;font-weight:600;line-height:1.2;cursor:pointer;
   }
+  .reply-scroll-cue span{font-size:1.2em;line-height:1}
 }
 
 .more-replies{background:var(--psych-paper);padding:0 1rem}
@@ -346,7 +351,6 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
 
 /* A long turn scrolls independently of the action and the character portrait. */
 @media (orientation:portrait) and (max-width:760px) {
-  .novel.session .vn-bottom:has(.dialogue-footer) {overflow:visible}
   .novel.session .dialogue:has(.dialogue-footer) {
     display:flex;
     flex-direction:column;

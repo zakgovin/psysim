@@ -287,10 +287,44 @@ function replyList(options) {
    (extra.length ? `<details class="more-replies"><summary>${extra.some(row=>row.course) ? 'Другие ответы и приёмы' : 'Ещё варианты'} (${extra.length})</summary>${extra.map(replyButton).join('')}</details>` : '')+
    (locked.length ? `<details class="locked-methods"><summary>Неизученные приёмы (${locked.length})</summary>${locked.map(replyButton).join('')}</details>` : '');
 }
+let leaveScreen;
+function bindReplyScroll() {
+  const panel=app.querySelector('.reply-panel');
+  const scroller=panel.querySelector('.reply-scroll');
+  const cue=panel.querySelector('.reply-scroll-cue');
+  let frame=0;
+  function update() {
+    frame=0;
+    // The cue has its own row. Ignore its height when deciding whether the list fits.
+    const fits=scroller.scrollHeight<=panel.clientHeight+1;
+    cue.hidden=fits || scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<=1;
+  }
+  function schedule() {
+    if (!frame) frame=requestAnimationFrame(update);
+  }
+  const observer=new ResizeObserver(schedule);
+  for (const element of [scroller,...scroller.children]) observer.observe(element);
+  scroller.addEventListener('scroll',schedule,{passive:true});
+  cue.onclick=()=>scroller.scrollBy({
+    top:Math.max(1,Math.floor(scroller.clientHeight*0.8)),
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+  });
+  update();
+  leaveScreen=()=>{
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    scroller.removeEventListener('scroll',schedule);
+  };
+}
 function session(){const a=save.active,line=currentScreen(save),opts=visibleChoices(save),isChoice=a.phase==='choice',current=isChoice?a.context:line;const psychologist=current?.speaker==='Психолог';
 const speaker=psychologist?speakerName(current.speaker,save):current?.speaker==='Ремарка'?'':current?.speaker==='Интерфейс'?'':current?.speaker||'';
 keepScreen(a,current,opts);
-shell(`${scene()}<section class="vn-bottom"><div class="paper dialogue${psychologist ? ' dialogue-psychologist' : ''}"><div class="speaker">${esc(speaker)}</div>${save.settings.developer?`<div class="dialogue-reference">${esc(dialogueReference(save))}</div>`:""}<p class="line" aria-live="polite">${speech(current?.text||'')}</p>${isChoice?'':`<footer class="dialogue-footer"><button class="primary" data-next aria-keyshortcuts="D ArrowRight Space">Далее ${icon('arrow')}</button></footer>`}</div>${isChoice?`<div class="choices">${replyList(opts)}</div>`:''}</section>`);
+const dialogue=`<div class="paper dialogue${psychologist ? ' dialogue-psychologist' : ''}"><div class="speaker">${esc(speaker)}</div>${save.settings.developer?`<div class="dialogue-reference">${esc(dialogueReference(save))}</div>`:""}<p class="line" aria-live="polite">${speech(current?.text||'')}</p>${isChoice?'':`<footer class="dialogue-footer"><button class="primary" data-next aria-keyshortcuts="D ArrowRight Space">Далее ${icon('arrow')}</button></footer>`}</div>`;
+const panel=isChoice ? `<section class="vn-bottom reply-panel">
+  <div class="reply-scroll" id="reply-scroll">${dialogue}<div class="choices">${replyList(opts)}</div></div>
+  <button type="button" class="reply-scroll-cue" aria-controls="reply-scroll" hidden>Варианты ниже <span aria-hidden="true">↓</span></button>
+</section>` : `<section class="vn-bottom">${dialogue}</section>`;
+shell(scene()+panel);
   if (a.node==='M1-01' && a.phase==='lines' && a.index===0) {
     const sprite=app.querySelector('.client-sprite');
     const sheet=app.querySelector('.vn-bottom');
@@ -301,7 +335,10 @@ shell(`${scene()}<section class="vn-bottom"><div class="paper dialogue${psycholo
       sprite.decode().catch(()=>{}).then(()=>{sheet.style.visibility='';next.disabled=false;});
     }
   }
-  if (isChoice) app.querySelector('[data-choice]')?.focus({preventScroll:true});
+  if (isChoice) {
+    bindReplyScroll();
+    app.querySelector('[data-choice]')?.focus({preventScroll:true});
+  }
 }
 function courseTitle(course) {
   return `<span class="course-title">${icon(course.id,'skill-icon')}<span>${esc(course.title)}</span></span>`;
@@ -370,7 +407,6 @@ let finalSurvey=null, comparisonRead=null;
 function reviewThanks(){
  const el=document.createElement('p');el.setAttribute('role','status');el.textContent='Спасибо за отзыв!';return el;
 }
-let leaveResultNav;
 function bindResultNav() {
   const nav=app.querySelector('.result-links'), page=nav.parentElement;
   const links=Array.from(nav.querySelectorAll('a'));
@@ -405,7 +441,7 @@ function bindResultNav() {
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule);
   update();
-  leaveResultNav=()=>{
+  leaveScreen=()=>{
     observer.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('scroll',schedule);
@@ -591,7 +627,7 @@ function bind(){const rev=save.revision;
 document.querySelector('[data-issue]')?.addEventListener('click',()=>openFeedback('issue'));
 document.querySelector('[data-survey]')?.addEventListener('click',()=>openFeedback('survey'));
 document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>showHelp(b.dataset.help));document.querySelector('[data-training-intro]')?.addEventListener('click',()=>dispatch({type:'tutorialVisit',page:'training'},rev));document.querySelector('[data-read-note]')?.addEventListener('click',()=>{const id=noteId;visit('library');dispatch({type:'read',id},rev);window.scrollTo(0,0);});document.querySelector('[data-tutorial-next]')?.addEventListener('click',()=>{const next=save.tutorial.stage==='library'?'notebook':'home';dispatch({type:'tutorialNext'},rev);goView(next);});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{goView(b.dataset.view);});document.querySelectorAll('[data-settings]').forEach(b=>b.onclick=()=>goView('settings'));document.querySelectorAll('[data-note]').forEach(b=>{b.onclick=()=>showNote(b.dataset.note);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showNote(b.dataset.note);}};});document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>showBuy(b.dataset.buy));document.querySelector('[data-start]')?.addEventListener('click',()=>{dispatch({type:'start'},rev);window.scrollTo(0,0);});document.querySelector('[data-next]')?.addEventListener('click',()=>dispatch({type:'next'},rev));document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{dispatch({type:'choose',id:b.dataset.choice},rev);window.scrollTo(0,0);});document.querySelector('[data-receipt]')?.addEventListener('click',()=>{view='home';dispatch({type:'dismissReceipt'},rev);window.scrollTo(0,0);});document.querySelector('[data-retry]')?.addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify(save));problem='';render();}catch{toast('Сохранение пока недоступно.');}});}
-function render(){leaveResultNav?.();leaveResultNav=null;document.body.classList.toggle('large',!!save?.settings?.large);if(!save){app.innerHTML=`<main class="onboarding"><h1>Не удалось открыть сохранение</h1><p class="error">${esc(problem)}</p><p class="quiet">Прогресс не сброшен. Проверьте доступ браузера к локальному хранилищу и обновите страницу.</p></main>`;return;}if(!save.profile){onboarding();return;}if(view==='feedback' && feedback){feedbackPage();return;}if(view==='settings'){settingsPage();return;}if(view==='reset'){resetPage();return;}if(view==='notebook'){notebookPage();return;}if(save.active){view='home';session();return;}if(view==='note')notePage();else if(view==='library'||view==='training')catalog(view);else home();}
+function render(){leaveScreen?.();leaveScreen=null;document.body.classList.toggle('large',!!save?.settings?.large);if(!save){app.innerHTML=`<main class="onboarding"><h1>Не удалось открыть сохранение</h1><p class="error">${esc(problem)}</p><p class="quiet">Прогресс не сброшен. Проверьте доступ браузера к локальному хранилищу и обновите страницу.</p></main>`;return;}if(!save.profile){onboarding();return;}if(view==='feedback' && feedback){feedbackPage();return;}if(view==='settings'){settingsPage();return;}if(view==='reset'){resetPage();return;}if(view==='notebook'){notebookPage();return;}if(save.active){view='home';session();return;}if(view==='note')notePage();else if(view==='library'||view==='training')catalog(view);else home();}
 window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{const other=load();if(other.revision>save.revision){save=other;closeModal();render();syncReports();toast('Продолжение синхронизировано с другой вкладкой.');}}catch(e){problem=e.message;render();}});
 document.addEventListener('keydown', event => {
   if ((!save?.active && !save?.receipt) || modal.open || view !== 'home') return;
