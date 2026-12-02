@@ -167,7 +167,7 @@ function sharedAchievement(request,url,basePath,slug,legacy=false) {
   const previewTitle='Достижение «'+title+'»';
   const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} — Симулятор психолога</title><meta name="description" content="${description}"><link rel="canonical" href="${address}">
-  <link rel="icon" type="image/png" sizes="48x48" href="${escape(base.pathname)}assets/favicon.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="${escape(base.pathname)}assets/favicon.png?v=39dd5a63fa41">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Симулятор психолога">
   <meta property="og:title" content="${previewTitle}"><meta property="og:description" content="${description}">
   <meta property="og:url" content="${address}"><meta property="og:image" content="${image}">
