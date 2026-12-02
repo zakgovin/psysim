@@ -4,13 +4,13 @@ import veraWording from './vera-wording-updates.js';
 import confidentialityWording from './confidentiality-wording-updates.js';
 import antonWording from './anton-wording-updates.js';
 import m1Wording from './wording-updates.js';
-import m2Wording from './m2-wording-updates.js?v=cf93777ae720';
+import m2Wording from './m2-wording-updates.js?v=305eb7b069bf';
 import a2Wording from './a2-wording-updates.js?v=3559b25e81ab';
 import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=162826ebc2a6';
+import story from './story.js?v=c4a5be44cd86';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
