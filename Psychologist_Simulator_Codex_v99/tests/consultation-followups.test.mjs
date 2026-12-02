@@ -56,6 +56,17 @@ assert.equal(last.state.discipline_proposed,false);
 assert.ok(!last.lines['V3-07'].some(t=>t.includes('доводить дела до конца')));
 const week=session('V1',{'V1-09':'sample'});
 assert.match(cardsFor(week.game,DATA).find(c=>c.node==='V1-09').label,/отказ редакции/);
+const followup=session('V2',{},{V1:week.state});
+const opening=followup.lines['V2-00'];
+const comparison=opening.findIndex(line=>line.includes('что с откликом на вакансию'));
+assert.ok(comparison>=0);
+assert.match(opening[comparison+1],/не спросила, можно ли мне самой выступить.*её «нет».*представила, что в редакции выбрали другого/s);
+assert.ok(followup.game.notebook.some(note=>note.source==='V2-00' && note.text.includes('Вера представила, что в редакции выбрали другого')));
+const formalWeek=session('V1',{'V1-09':'sample','V1-10':'keep'});
+const formalFollowup=session('V2',{},{V1:formalWeek.state});
+assert.match(formalFollowup.lines['V2-00'].at(-1),/Пыталась придумать, что скажу себе, если мне откажут/);
+assert.ok(!formalFollowup.game.notebook.some(note=>note.text.includes('Вера представила, что в редакции выбрали другого')));
+
 // A course may open a rehearsal. The client's answer determines whether it can begin.
 const episodeRoute={'M3-01':'relieve','M3-01R':'keep','M3-02':'episodes','M3-T-episodes':'apply','M3-U-episodes':'listen'};
 const declined=session('M3',episodeRoute,{},['episodes']);

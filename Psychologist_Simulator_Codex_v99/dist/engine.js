@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=c4a5be44cd86';
+import story from './story.js?v=85ef95d8676e';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -443,6 +443,13 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
       }
     }
     refreshVeraMeeting(active);
+    if (active?.meeting === 'V2' && !active.state.v1_closing_deferred) {
+      for (const line of [...active.queue, active.context]) {
+        if (line?.text === 'Попробовала представить, что меня не выбрали. Первая мысль: ну всё, какой из меня руководитель? Хотя отказа-то пока даже не было.') {
+          line.text = nodes['V2-00'].lines.find(l => l.when?.v1_task === 'rejection' && l.when.v1_agreement === 'personal').text;
+        }
+      }
+    }
     if (active?.node === 'V2-03B') {
       for (const line of [...active.queue, active.context]) {
         if (line?.text === 'Да, конечно. Давайте останемся с тем вечером.') {
