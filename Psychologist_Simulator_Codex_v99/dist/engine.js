@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=bdba232a9b2a';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=273a713c156a';
+import story from './story.js?v=9e3bb76e271b';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -439,6 +439,9 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
       }
       const inOpening = ['V3-00','V3-00R'].includes(active.node);
       for (const line of [...active.queue, active.context]) {
+        if (line?.text === 'Теперь я по крайней мере замечаю, когда начинаю оправдываться. Пока оставила бы на этом.') {
+          line.text = nodes['V3-R-O'].choices.find(c => c.id === 'continue').dialogue[2].text;
+        }
         if (line?.text === oldVeraAvoidance) {
           line.text = nodes['V3-00'].lines.find(l => l.when?.v2_term_loop && l.when.v2_plan === 'none').text;
         }
