@@ -768,11 +768,8 @@ export function visibleChoices(save) {
   }
   return ordinary.concat(skills);
 }
-export function groupReplies(node, options) {
-  const available = options.filter(row => !row.locked);
-  const locked = options.filter(row => row.locked);
-  if (node === 'V3-04') return {shown:available.slice(0,3), extra:available.slice(3), locked};
-  return {shown:available, extra:[], locked};
+export function groupReplies(options) {
+  return {available:options.filter(row => !row.locked), locked:options.filter(row => row.locked)};
 }
 const finalDetails = {
   marina:{meeting:'M3', success:'Марина заметила, когда соглашается из страха подвести, и выбрала, что хочет делать иначе.', gaps:{

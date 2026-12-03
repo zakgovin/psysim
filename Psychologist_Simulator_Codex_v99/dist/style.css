@@ -350,10 +350,6 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
   .reply-scroll-cue span{font-size:1.2em;line-height:1}
 }
 
-.more-replies{background:var(--psych-paper);padding:0 1rem}
-.more-replies summary{cursor:pointer;padding:.8rem 0}
-.more-replies .choice{width:100%;margin-block:.25rem}
-
 /* A long turn scrolls independently of the action and the character portrait. */
 @media (orientation:portrait) and (max-width:760px) {
   .novel.session .dialogue:has(.dialogue-footer) {

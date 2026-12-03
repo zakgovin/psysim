@@ -3,7 +3,7 @@ import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents}
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=96ecd5ef5edb';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,groupReplies,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=acf40944ffb4';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,groupReplies,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=8d490f2076a9';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
@@ -282,9 +282,8 @@ function replyButton({choice, course, locked}) {
   return `<button class="choice" ${control}${course ? ` data-course="${esc(course.id)}"` : ''}>${course ? icon(course.id, 'skill-icon') : ''}<span class="choice-copy">${method}${speech(choice.label)}</span>${reference}</button>`;
 }
 function replyList(options) {
- const {shown,extra,locked} = groupReplies(save.active.node,options);
- return shown.map(replyButton).join('')+
-   (extra.length ? `<details class="more-replies"><summary>${extra.some(row=>row.course) ? 'Другие ответы и приёмы' : 'Ещё варианты'} (${extra.length})</summary>${extra.map(replyButton).join('')}</details>` : '')+
+ const {available,locked} = groupReplies(options);
+ return available.map(replyButton).join('')+
    (locked.length ? `<details class="locked-methods"><summary>Неизученные приёмы (${locked.length})</summary>${locked.map(replyButton).join('')}</details>` : '');
 }
 let leaveScreen;
@@ -646,8 +645,7 @@ document.addEventListener('keydown', event => {
     if (!space && !up && !down) return;
     event.preventDefault();
     if (event.repeat) return;
-    const options = [...app.querySelectorAll('[data-choice], .more-replies > summary')].filter(item =>
-      item.tagName === 'SUMMARY' || !item.closest('details:not([open])'));
+    const options = [...app.querySelectorAll('[data-choice]')];
     const index = options.indexOf(focused);
     if (space && index >= 0) {
       options[index].click();

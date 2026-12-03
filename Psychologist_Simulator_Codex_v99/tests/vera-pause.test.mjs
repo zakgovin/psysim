@@ -33,15 +33,18 @@ for (const courses of [
   for (let i=0; i<24; i++) {
     const run = '00000000-0000-4000-8000-'+i.toString(16).padStart(12,'0');
     const options = visibleChoices({...menu,comparison:{...menu.comparison,run}});
-    const {shown,extra,locked} = groupReplies(menu.active.node,options);
-    assert.deepEqual(shown,options.filter(row => !row.locked));
-    assert.deepEqual(extra,[]);
+    const {available,locked} = groupReplies(options);
+    assert.deepEqual(available,options.filter(row => !row.locked));
     assert.deepEqual(locked,options.filter(row => row.locked));
-    assert.deepEqual(shown.slice(0,3).map(row => row.choice.id).sort(),['base','pause','resources']);
-    assert.deepEqual(shown.slice(3).map(row => row.course.id).sort(),courses.filter(id=>id!=='values').sort());
+    assert.deepEqual(available.slice(0,3).map(row => row.choice.id).sort(),['base','pause','resources']);
+    assert.deepEqual(available.slice(3).map(row => row.course.id).sort(),courses.filter(id=>id!=='values').sort());
   }
   const paused = reply(menu,'pause');
   assert.equal(paused.active.node,courses.includes('observation') ? 'V3-03P' : 'V3-04');
+  const direction = paused.active.node === 'V3-04' ? paused : reply(paused,'continue');
+  const {available} = groupReplies(visibleChoices(direction));
+  assert.ok(available.length>3);
+  assert.deepEqual(available.map(row=>row.choice.id).sort(),[...direction.active.options].sort());
 }
 
 for (const disclosure of ['ack','move']) {
