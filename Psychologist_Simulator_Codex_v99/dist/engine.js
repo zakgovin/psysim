@@ -10,7 +10,7 @@ import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
 import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=bdba232a9b2a';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=e7181705130a';
+import story from './story.js?v=273a713c156a';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -49,6 +49,7 @@ const revisedAntonLines = new Map([
 const antonContactNodes = new Set(['A3-04','A3-04R','A3-04S','A3-04T','A3-05','A3-06']);
 const oldVeraInvitation = 'Конечно. Если мои слова вас заденут или я пойму вас неправильно, скажите мне об этом.';
 const oldVeraExpectation = 'А можно сначала про то, что мы отложили? Я так и не поняла, ждёте ли вы, что я между встречами обязательно что-нибудь сделаю, например отправлю письмо.';
+const oldVeraAvoidance = 'Вспомнила наше «избегание». Со слайдами я и без этого слова знаю, что делать. А подойти к ней я так и не решилась.';
 const revisedOpenings = new Set(['A2-00','M3-00D','M3-00A','A3-00','V3-00']);
 export const clone = x => structuredClone(x);
 export {matches} from './conditions.js';
@@ -436,11 +437,13 @@ export function migrate(current){const s=clone(current);s.sceneCheckpoints??=[];
         const checkpoint = s.sceneCheckpoints.at(-1);
         if (checkpoint?.active.node === 'V3-01') checkpoint.active = clone(active);
       }
-      if (['V3-00','V3-00R'].includes(active.node)) {
-        for (const line of [...active.queue, active.context]) {
-          if (line?.text === oldVeraInvitation) line.text = nodes['V3-00'].lines[15].text;
-          if (line?.text === oldVeraExpectation) line.text = nodes['V3-00R'].lines[0].text;
+      const inOpening = ['V3-00','V3-00R'].includes(active.node);
+      for (const line of [...active.queue, active.context]) {
+        if (line?.text === oldVeraAvoidance) {
+          line.text = nodes['V3-00'].lines.find(l => l.when?.v2_term_loop && l.when.v2_plan === 'none').text;
         }
+        if (inOpening && line?.text === oldVeraInvitation) line.text = nodes['V3-00'].lines[15].text;
+        if (inOpening && line?.text === oldVeraExpectation) line.text = nodes['V3-00R'].lines[0].text;
       }
     }
     refreshVeraMeeting(active);

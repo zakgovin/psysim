@@ -245,6 +245,21 @@ for (const review of ['ask','check']) {
   assert.ok(v2.game.notebook.some(n => n.source === 'V2-06/speak' && n.text.includes('пока слайды ещё в работе')));
 }
 
+// Vera recalls the term while the conversation with her manager is still hypothetical.
+for (const [plan,discussion,expected] of [
+  ['none','label',true], ['none','check',false], ['speak','label',false], ['scope','label',false]
+]) {
+  const second=session('V2',{'V2-05':discussion,'V2-06':plan});
+  const third=session('V3',{},{V2:second.state});
+  const opening=third.lines['V3-00'];
+  const reply=opening.findIndex(line=>line.includes('ваши слова про избегание оценки'));
+  assert.equal(reply>=0,expected);
+  if (expected) {
+    assert.match(opening[reply-1],/угадать за неё ответ/);
+    assert.match(opening[reply],/представлю, что она скажет «нет».*хочется вернуться к слайдам/);
+  }
+}
+
 // Rehearsing how to ask for time does not mean rehearsing the actual question.
 for (const rehearsal of ['feeling','specific']) {
   const v2 = session('V2',{'V2-05':'label','V2-05A':'request','V2-06':'scope','V2-06A':rehearsal});
