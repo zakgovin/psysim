@@ -480,7 +480,7 @@ function finalScreen(){
       <p class="result-note">${esc(DATA.endingNote)}</p>
       <img class="result-scene" src="./assets/results/office.webp" width="936" height="623" alt="">
     </div>
-    <nav class="result-links" aria-label="Навигация по итогам"><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a><a href="#replay-title">Начать заново</a></div></nav>
+    <nav class="result-links" aria-label="Навигация по итогам"><div class="result-tabs"><a href="#clients-title" aria-current="location">Клиенты</a><a href="#achievements-title">Достижения</a><a href="#feedback-title">Отзыв</a><a href="#replay-title">Новое прохождение</a></div></nav>
     <section aria-labelledby="clients-title"><h2 id="clients-title" tabindex="-1">Клиенты</h2>
       <div class="outcomes-grid">${outcomes.map(outcomeCard).join('')}</div></section>
     ${achievementList(cards)}

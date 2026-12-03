@@ -256,7 +256,7 @@ h1{font-size:46px}h2{font-size:32px}.session-top h1{font-size:36px}.section-labe
 }
 .result-tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2rem;min-width:0}
 .result-tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem .85rem;
-  font-size:var(--detail-size);font-weight:600;color:var(--forest);text-decoration:none;border-radius:3px}
+  font-size:var(--detail-size);font-weight:600;color:var(--forest);text-align:center;text-decoration:none;border-radius:3px}
 .result-tabs a:hover{background:#e4e6d6}
 .result-tabs a[aria-current]{background:var(--forest);color:#fffaf0}
 .outcomes-grid{display:grid;gap:1rem}
