@@ -61,24 +61,28 @@ function leaveFeedback(draft,submitted=false) {
   if (workspace) workspace.scrollTop=draft.workspaceY ?? 0;
   if (submitted) toast(draft.kind==='issue'?'Сообщение отправлено':'Спасибо за отзыв!');
 }
-function feedbackMarkup(d,inline=false) {
+function feedbackForm(d) {
   const issue=d.kind==='issue';
   const radios=(name,choices,value)=>Object.entries(choices).map(([k,v])=>
     `<label><input type="radio" name="${name}" value="${k}" ${value===k?'checked':''}> ${esc(v)}</label>`).join('');
   const field=(key,title,max)=>`<label class="feedback-field" ${key==='detail'&&!issue&&!d.purchase?'hidden':''}><span>${esc(title)}</span><textarea name="${key}" maxlength="${max}" rows="3">${esc(d[key])}</textarea></label>`;
-  const last=d.context.at(-1);
-  const backLabel={session:'К разговору',home:'В кабинет',settings:'К настройкам',final:'К итогам',receipt:'К итогам встречи'}[d.origin] ?? 'Назад';
-  return `<section class="reading-column feedback-page">${inline?'':`<button type="button" class="secondary" data-feedback-back>${backLabel}</button>`}
-    <${inline?'h2':'h1'} tabindex="-1" id="feedback-title">${issue?'Сообщить о проблеме':inline?'Отзыв':'Отзыв об игре'}</${inline?'h2':'h1'}>
-    ${issue && last?.text ? `<blockquote>${esc(last.text)}</blockquote><p class="quiet">К сообщению приложим эту и несколько предыдущих реплик.</p>`:''}
-    <form id="playtest-form"><fieldset><legend>${issue?'Что случилось?':'Купили бы вы полную версию игры?'}</legend><div class="feedback-radios${issue?' issue-reasons':''}">
+  return `<form id="playtest-form"><fieldset><legend>${issue?'Что случилось?':'Купили бы вы полную версию игры?'}</legend><div class="feedback-radios${issue?' issue-reasons':''}">
       ${issue?radios('reason',d.origin==='session'?reasons:generalReasons,d.reason):radios('purchase',{yes:'Да',no:'Нет',unsure:'Пока не знаю'},d.purchase)}</div></fieldset>
     ${field('detail',issue?'Комментарий, если хотите':followups[d.purchase] ?? '',2000)}
     ${issue?'':field('review','Поделитесь впечатлениями о прототипе. Что понравилось, а что хотелось бы изменить?',3000)}
     <p class="quiet" role="status" data-feedback-status>${esc(d.status ?? '')}</p>
-    <button type="submit" class="primary" ${d.sending?'disabled':''}>${issue?'Отправить и вернуться':'Отправить отзыв'}</button></form></section>`;
+    <button type="submit" class="primary" ${d.sending?'disabled':''}>${issue?'Отправить и вернуться':'Отправить отзыв'}</button></form>`;
 }
-function feedbackPage(){shell(feedbackMarkup(feedback));bindFeedback(feedback,false);}
+function feedbackPage() {
+  const issue=feedback.kind==='issue';
+  const last=feedback.context.at(-1);
+  const backLabel={session:'К разговору',home:'В кабинет',settings:'К настройкам',final:'К итогам',receipt:'К итогам встречи'}[feedback.origin] ?? 'Назад';
+  shell(`<section class="reading-column feedback-page"><button type="button" class="secondary" data-feedback-back>${backLabel}</button>
+    <h1 tabindex="-1" id="feedback-title">${issue?'Сообщить о проблеме':'Отзыв об игре'}</h1>
+    ${issue && last?.text ? `<blockquote>${esc(last.text)}</blockquote><p class="quiet">К сообщению приложим эту и несколько предыдущих реплик.</p>`:''}
+    ${feedbackForm(feedback)}</section>`);
+  bindFeedback(feedback,false);
+}
 function bindFeedback(d,inline){
   const issue=d.kind==='issue';
   const formEl=document.querySelector('#playtest-form');
@@ -380,7 +384,7 @@ function shareWidget(card) {
     ['Telegram','https://t.me/share/url?'+new URLSearchParams({url,text:shareIntro})],
     ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:shareIntro+'\n'+url})]
   ];
-  return `<details class="share-widget"><summary>Поделиться</summary><div class="share-targets">
+  return `<details class="share-widget"><summary class="secondary">Поделиться</summary><div class="share-targets">
     ${links.map(([name,address])=>`<a class="secondary" target="_blank" rel="noopener noreferrer" href="${esc(address)}">${name}</a>`).join('')}
     ${typeof navigator.share==='function'?`<button class="secondary" data-system-share="${esc(card.id)}">Другие приложения</button>`:''}
     <button class="text-button" data-copy-card="${esc(card.id)}">Скопировать ссылку</button>
@@ -391,7 +395,7 @@ function achievementList(cards) {
     <ul class="award-list">${cards.map(card=>`<li class="earned-card${card.joke.includes('\n')?' has-dialogue':''}">
       <img class="award-art" src="./assets/achievements/thumbs/${esc(card.id)}.webp" width="144" height="144" alt="" loading="lazy">
       <div class="award-copy"><h3>${esc(card.title)}</h3><p class="achievement-comment">${esc(card.joke)}</p>
-      <p class="award-condition">${esc(card.condition)}</p></div>${shareWidget(card)}</li>`).join('')}</ul></section>`;
+      <p class="award-condition">${esc(card.condition)}</p>${shareWidget(card)}</div></li>`).join('')}</ul></section>`;
 }
 const resultPortraits={M:'marina',A:'anton',V:'vera'};
 function outcomeCard(outcome) {
@@ -480,10 +484,14 @@ function finalScreen(){
     <section aria-labelledby="clients-title"><h2 id="clients-title" tabindex="-1">Клиенты</h2>
       <div class="outcomes-grid">${outcomes.map(outcomeCard).join('')}</div></section>
     ${achievementList(cards)}
-    ${finalSurvey.sent?'<section class="feedback-page"><h2 id="feedback-title" tabindex="-1">Отзыв</h2><p role="status">Спасибо за отзыв!</p></section>':feedbackMarkup(finalSurvey,true)}
-    <section class="replay-section" aria-labelledby="replay-title"><h2 id="replay-title" tabindex="-1">Новое прохождение</h2>
-      <p>Попробуйте выбрать другие ответы и посмотреть, как изменятся итоги встреч. Когда вы начнёте новую игру, весь прогресс текущего прохождения будет удалён.</p>
-      <button type="button" class="secondary" data-replay aria-haspopup="dialog">Начать заново</button>
+    <section aria-labelledby="feedback-title"><h2 id="feedback-title" tabindex="-1">Отзыв</h2>
+      <div class="result-panel feedback-page">${finalSurvey.sent?'<p role="status">Спасибо за отзыв!</p>':feedbackForm(finalSurvey)}</div>
+    </section>
+    <section aria-labelledby="replay-title"><h2 id="replay-title" tabindex="-1">Новое прохождение</h2>
+      <div class="result-panel replay-panel">
+        <p>Попробуйте выбрать другие ответы и посмотреть, как изменятся итоги встреч. Когда вы начнёте новую игру, весь прогресс текущего прохождения будет удалён.</p>
+        <button type="button" class="secondary" data-replay aria-haspopup="dialog">Начать заново</button>
+      </div>
     </section></div>`, 'Итоги');
   app.querySelector('[data-replay]').onclick=confirmReplay;
   if(!finalSurvey.sent)bindFeedback(finalSurvey,true);
