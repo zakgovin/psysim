@@ -506,7 +506,7 @@ function outcomeChart({matched,total}) {
   const percent=ratio>0 && ratio<1?'&lt;1':ratio>99 && ratio<100?'&gt;99':Math.round(ratio);
   return `<div class="stat-figures"><span>Такая же развязка</span><strong>${percent}%</strong></div>
     <div class="outcome-bar" aria-hidden="true"><span style="width:${ratio}%"></span></div>
-    <small>У ${peerNumber.format(matched)} из ${peerNumber.format(total)} ${players}</small>`;
+    <small>у ${peerNumber.format(matched)} из ${peerNumber.format(total)} ${players}</small>`;
 }
 async function readOutcomeStats(read) {
   try {
