@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {apply,fresh,DATA} from '../dist/engine.js';
-import {achievementCatalogue,earnedAchievements,achievementURL,shareAchievement,shareIntro} from '../dist/achievements.js';
+import {achievementCatalogue,earnedAchievements,achievementURL,achievementShareText,achievementShareLinks,shareAchievement} from '../dist/achievements.js';
 import '../scripts/build.mjs';
 const {default:worker}=await import('../dist/server/index.js');
 const catalogue=achievementCatalogue(DATA);
@@ -112,13 +112,25 @@ for(const query of ['achievement=unknown','achievement=skill-scaling&used=1&of=2
   assert.equal((await worker.fetch(new Request(origin+'/?'+query),{})).status,404);
 }
 assert.equal((await worker.fetch(new Request(achievementURL(scale,origin),{method:'HEAD'}),{})).body,null);
-let payload,clipboardCalls=0;
-assert.equal(await shareAchievement(scale,origin,{share:async v=>{payload=v;},canShare:()=>true}),'shared');
-assert.deepEqual(payload,{text:shareIntro,url:achievementURL(scale,origin)});
-assert.equal(await shareAchievement(single,origin,{share:async v=>{payload=v;}}),'shared');
-assert.deepEqual(payload,{text:shareIntro,url:achievementURL(single,origin)});
-assert.equal(await shareAchievement(single,origin,{share(){throw new DOMException('cancel','AbortError');},clipboard:{writeText(){clipboardCalls++;}}}),'cancelled');
+for (const [gender,card,intro] of [
+  ['male',scale,'Я прошёл прототип игры «Симулятор психолога» и получил это достижение:'],
+  ['female',single,'Я прошла прототип игры «Симулятор психолога» и получила это достижение:']
+]) {
+  const url=achievementURL(card,site);
+  const text=achievementShareText(url,gender);
+  assert.deepEqual(text.split('\n'),[intro,url]);
+  const links=Object.fromEntries(achievementShareLinks(text));
+  const telegram=new URL(links.Telegram).searchParams;
+  assert.equal([telegram.get('url'),telegram.get('text')].filter(Boolean).join('\n'),text);
+  assert.ok(telegram.get('url')); // Telegram Desktop requires a nonempty first field.
+  assert.equal(new URL(links.WhatsApp).searchParams.get('text'),text);
+  const platform={share:async payload=>assert.deepEqual(payload,{text})};
+  assert.equal(await shareAchievement(text,platform),'shared');
+  assert.equal(await shareAchievement(text,{...platform,canShare:()=>false,clipboard:{writeText:s=>assert.equal(s,text)}}),'copied');
+  assert.equal(await shareAchievement(text,{}),'manual');
+}
+let clipboardCalls=0;
+const cancelledText=achievementShareText(achievementURL(single,site),'female');
+assert.equal(await shareAchievement(cancelledText,{share(){throw new DOMException('cancel','AbortError');},clipboard:{writeText(){clipboardCalls++;}}}),'cancelled');
 assert.equal(clipboardCalls,0);
-assert.equal(await shareAchievement(scale,origin,{clipboard:{writeText(s){assert.equal(s,achievementURL(scale,origin));}}}),'copied');
-assert.equal(await shareAchievement(scale,origin,{}),'manual');
 console.log('Verified multiple earned cards, skill frequency, missing histories, link previews, native sharing, cancellation and fallback.');

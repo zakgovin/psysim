@@ -1,4 +1,4 @@
-import {earnedAchievements,achievementURL,shareAchievement,shareIntro} from './achievements.js?v=dc89adff5f15';
+import {earnedAchievements,achievementURL,achievementShareText,achievementShareLinks,shareAchievement} from './achievements.js?v=f4e2e92e0969';
 import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
@@ -372,21 +372,27 @@ function catalog(type){
 function notebookHTML(client){const p=people[client],notes=save.notebook.filter(n=>n.client===client);const meetings=[...new Set(notes.map(n=>n.meeting))].reverse();return `<div class="tabs" role="group" aria-label="Клиенты">${Object.entries(people).map(([k,p])=>`<button class="tab ${client===k?'selected':''}" data-client="${k}" aria-pressed="${client===k}">${p.name}</button>`).join('')}</div><h2>${p.full}</h2>${notes.length?meetings.map(m=>`<section class="notes-group"><h3>${m[1]==='0'?'При записи на приём':'Встреча '+m[1]}</h3><ul>${notes.filter(n=>n.meeting===m).map(n=>`<li>${speech(n.text)}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Записей пока нет. Они появятся по мере разговора.</p>'}`;}
 function notebookPage(){shell(`<section class="reading-column">${pageHead('Блокнот','notebook')}${notebookHTML(noteClient)}${save.tutorial.stage==='notebook'?`<div class="paper tutorial-note"><p>${helpText.notebook}</p><button class="primary" data-tutorial-next>Вернуться в кабинет</button></div>`:''}</section>`);document.querySelectorAll('[data-client]').forEach(b=>b.onclick=()=>{noteClient=b.dataset.client;notebookPage();});}
 function receipt(){const p=people[save.receipt.meeting[0]];shell(`<section class="receipt"><p class="eyebrow">Встреча ${save.receipt.meeting[1]}. ${p.name}</p><h1>На сегодня всё.</h1><p class="intro">Разговор завершён. Записи остались в Блокноте.</p><div class="amount">+1 000 ₽</div><p class="quiet">Свободные средства после расходов на жизнь и работу.</p><div class="rule"></div><p class="quiet">Можно открыть заметки или пройти обучение перед следующей встречей.</p><button class="primary" data-receipt aria-keyshortcuts="D ArrowRight Space">${save.completed.length===9?'Завершить этап':'Вернуться в кабинет'} ${icon('arrow')}</button></section>`);}
-async function sendCard(card,button) {
-  const state=await shareAchievement(card,document.baseURI,navigator);
-  if(state==='copied')toast('Ссылка скопирована');
-  if(state==='manual')button.parentElement.querySelector('[data-copy-card]').click();
+function openShareDraft(text,vkUrl) {
+  openModal(vkUrl?'Поделиться во ВКонтакте':'Текст публикации',`
+    <label class="feedback-field">${vkUrl?'Скопируйте текст и вставьте его в запись ВКонтакте.':'Скопируйте текст в выбранное приложение.'}
+      <textarea readonly rows="4">${esc(text)}</textarea></label>
+    <div class="modal-actions"><button type="button" class="secondary" data-copy-draft>Скопировать текст</button>
+      ${vkUrl?`<a class="primary" target="_blank" rel="noopener noreferrer" href="${esc(vkUrl)}">Открыть ВКонтакте</a>`:''}</div>
+    <span role="status"></span>`);
+  const field=modal.querySelector('textarea'),status=modal.querySelector('[role=status]');
+  modal.querySelector('[data-copy-draft]').onclick=async()=>{
+    try {await navigator.clipboard.writeText(text);status.textContent='Текст скопирован.';}
+    catch {field.focus();field.select();status.textContent='Текст выделен. Выберите «Копировать».';}
+  };
 }
 function shareWidget(card) {
   const url=achievementURL(card,document.baseURI);
-  const links=[
-    ['ВКонтакте','https://vk.com/share.php?'+new URLSearchParams({url})],
-    ['Telegram','https://t.me/share/url?'+new URLSearchParams({url,text:shareIntro})],
-    ['WhatsApp','https://wa.me/?'+new URLSearchParams({text:shareIntro+'\n'+url})]
-  ];
+  const text=achievementShareText(url,save.profile.gender);
+  const links=achievementShareLinks(text);
   return `<details class="share-widget"><summary class="secondary">Поделиться</summary><div class="share-targets">
+    <button type="button" class="secondary" data-vk-share aria-haspopup="dialog">ВКонтакте</button>
     ${links.map(([name,address])=>`<a class="secondary" target="_blank" rel="noopener noreferrer" href="${esc(address)}">${name}</a>`).join('')}
-    ${typeof navigator.share==='function'?`<button class="secondary" data-system-share="${esc(card.id)}">Другие приложения</button>`:''}
+    ${typeof navigator.share==='function'?'<button class="secondary" data-system-share>Другие приложения</button>':''}
     <button class="text-button" data-copy-card="${esc(card.id)}">Скопировать ссылку</button>
     <input aria-label="Ссылка на достижение" readonly hidden value="${esc(url)}"></div></details>`;
 }
@@ -497,14 +503,20 @@ function finalScreen(){
   if(!finalSurvey.sent)bindFeedback(finalSurvey,true);
   showOutcomeStats();
   bindResultNav();
-  for(const button of app.querySelectorAll('[data-copy-card]'))button.onclick=async()=>{
-    const field=button.parentElement.querySelector('input');
-    try {await navigator.clipboard.writeText(field.value);toast('Ссылка скопирована');}
-    catch {field.hidden=false;field.focus();field.select();}
-  };
-  for(const button of app.querySelectorAll('[data-system-share]')) {
-    const card=cards.find(c=>c.id===button.dataset.systemShare);
-    button.onclick=()=>sendCard(card,button);
+  for(const widget of app.querySelectorAll('.share-widget')) {
+    const field=widget.querySelector('input'),url=field.value;
+    const text=achievementShareText(url,save.profile.gender);
+    widget.querySelector('[data-copy-card]').onclick=async()=>{
+      try {await navigator.clipboard.writeText(url);toast('Ссылка скопирована');}
+      catch {field.hidden=false;field.focus();field.select();}
+    };
+    widget.querySelector('[data-vk-share]').onclick=()=>openShareDraft(text,'https://vk.com/share.php?'+new URLSearchParams({url}));
+    const system=widget.querySelector('[data-system-share]');
+    if(system)system.onclick=async()=>{
+      const state=await shareAchievement(text,navigator);
+      if(state==='copied')toast('Текст публикации скопирован');
+      if(state==='manual')openShareDraft(text);
+    };
   }
 }
 const peerNumber=new Intl.NumberFormat('ru-RU');

@@ -144,14 +144,24 @@ export function achievementURL(card,baseURL) {
   const result=Number.isInteger(card.used) && Number.isInteger(card.offered) ? '/'+card.used+'-'+card.offered : '';
   return new URL('a/'+card.id+result,baseURL).href;
 }
-export const shareIntro='Моё достижение за девять встреч в роли психолога.';
-export async function shareAchievement(card,baseURL,platform) {
-  const url=achievementURL(card,baseURL);
-  const data={url,text:shareIntro};
+export function achievementShareText(url,gender) {
+  const female=gender==='female';
+  return `Я ${female?'прошла':'прошёл'} прототип игры «Симулятор психолога» и ${female?'получила':'получил'} это достижение:\n${url}`;
+}
+export function achievementShareLinks(text) {
+  const encoded=encodeURIComponent(text);
+  // Telegram puts its url field first. Put the complete draft there to preserve the line order.
+  return [
+    ['Telegram','https://t.me/share/url?url='+encoded],
+    ['WhatsApp','https://wa.me/?text='+encoded]
+  ];
+}
+export async function shareAchievement(text,platform) {
+  const data={text};
   if (platform.share && (!platform.canShare || platform.canShare(data))) {
     try {await platform.share(data);return 'shared';}
     catch(error) {if(error.name==='AbortError')return 'cancelled';}
   }
-  try {await platform.clipboard.writeText(url);return 'copied';}
+  try {await platform.clipboard.writeText(text);return 'copied';}
   catch {return 'manual';}
 }
