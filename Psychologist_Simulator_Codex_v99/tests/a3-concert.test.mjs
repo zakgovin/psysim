@@ -60,6 +60,14 @@ for (const plan of Object.keys(weekend)) {
     assert.ok(r.seen.some(([node,id])=>node===second && id===skill));
     assert.ok(r.s.history.A3.goal);
     assert.ok(r.text.some(t=>callbacks[skill].test(t)),skill+' callback');
+    if (skill==='values') {
+      const question=r.text.indexOf('А что вы ему там рассказали такого, чего обычно не рассказываете?');
+      assert.ok(question>0 && r.text.slice(0,question).some(t=>/в техникуме.*микрофон завыл.*первый класс.*фонограмма заела/.test(t)));
+      const reply=r.text[question+1];
+      assert.match(reply,/микрофон.*мы кабель/);
+      assert.doesNotMatch(reply,/первый класс|фонограмм/);
+      assert.match(r.s.notebook.find(n=>n.source==='A3-13V/allow').text,/своей ошибке при подключении микрофона/);
+    }
   }
   const plain=play(f,undefined,{'A3-17':returns[plan]});
   assert.ok(plain.seen.some(([node,id])=>node==='A3-17' && id===returns[plan]));assert.equal(plain.opportunities.length,0);assert.ok(plain.s.history.A3.goal);

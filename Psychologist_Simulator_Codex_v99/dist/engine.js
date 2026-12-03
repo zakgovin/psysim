@@ -7,10 +7,10 @@ import m1Wording from './wording-updates.js';
 import m2Wording from './m2-wording-updates.js?v=305eb7b069bf';
 import a2Wording from './a2-wording-updates.js?v=3559b25e81ab';
 import marinaFinalNotes from './m3-notebook-updates.js?v=211311c973e8';
-import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=c56ef26be542';
+import antonFinalNotes, {priorContactNotes} from './a3-notebook-updates.js?v=bdba232a9b2a';
 import veraFinalNotes from './v3-notebook-updates.js?v=26505a293cce';
 import {matches} from './conditions.js';
-import story from './story.js?v=85ef95d8676e';
+import story from './story.js?v=e7181705130a';
 export const DATA = {
   ...story,
   library: story.library.map(note => ({...note, ...libraryNotes[note.id]})),
@@ -20,6 +20,7 @@ const nodes = Object.fromEntries(story.nodes.map(n=>[n.id,n]));
 const antonValuesReply = nodes['A3-03V'].lines.at(-1);
 const oldAntonPause = 'После слова «спасибо» Антон замолкает и смотрит на свои руки.';
 const revisedAntonLines = new Map([
+  ['Что мы сами кабель не туда воткнули. Обычно я бы это место пропустил, а тут рассказал как было. Кирилл в ответ про свой первый класс вспомнил, как у них фонограмма заела.', nodes['A3-13V'].choices.find(c => c.id === 'allow').dialogue[1]],
   ['Вы произнесли его «спасибо», а потом замолчали. Что вам в ту секунду захотелось ему ответить?', nodes['A3-17'].choices.find(c => c.id === 'observation').dialogue[0]],
   ['Что Кирилл сейчас знает наверняка о ваших планах?', nodes['A3-14X'].choices.find(c=>c.id==='time').dialogue.at(-2)],
   ['Только то, что я обещал попробовать. Что Серёга отказался, ему никто не сказал. И это я уже могу поправить.', nodes['A3-14X'].choices.find(c=>c.id==='time').dialogue.at(-1)],
