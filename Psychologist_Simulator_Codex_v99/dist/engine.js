@@ -768,22 +768,11 @@ export function visibleChoices(save) {
   }
   return ordinary.concat(skills);
 }
-// Keep the pause and an applicable learned technique visible together in Vera's short menu.
 export function groupReplies(node, options) {
   const available = options.filter(row => !row.locked);
   const locked = options.filter(row => row.locked);
-  if (!['V3-03', 'V3-04'].includes(node) || available.length <= 3) {
-    return {shown:available, extra:[], locked};
-  }
-  let shown = available.slice(0, 3);
-  if (node === 'V3-03') {
-    const technique = available.find(row => row.course?.id === 'observation') ?? available.find(row => row.course);
-    if (technique) {
-      const ordinary = available.find(row => !row.course && row.choice.id !== 'pause');
-      shown = available.filter(row => row === ordinary || row.choice.id === 'pause' || row === technique);
-    }
-  }
-  return {shown, extra:available.filter(row => !shown.includes(row)), locked};
+  if (node === 'V3-04') return {shown:available.slice(0,3), extra:available.slice(3), locked};
+  return {shown:available, extra:[], locked};
 }
 const finalDetails = {
   marina:{meeting:'M3', success:'Марина заметила, когда соглашается из страха подвести, и выбрала, что хочет делать иначе.', gaps:{

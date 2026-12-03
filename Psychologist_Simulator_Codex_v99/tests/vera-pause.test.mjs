@@ -24,20 +24,21 @@ function veraAtPause(courses, disclosure = 'ack') {
   return reply(save,disclosure);
 }
 
-for (const courses of [[],['exceptions'],['scaling','exceptions'],['observation'],['observation','scaling','exceptions','values']]) {
+for (const courses of [
+  [], ['scaling'], ['exceptions'], ['observation'],
+  ['scaling','exceptions'], ['scaling','observation'], ['exceptions','observation'],
+  ['observation','scaling','exceptions','values']
+]) {
   const menu = veraAtPause(courses);
   for (let i=0; i<24; i++) {
     const run = '00000000-0000-4000-8000-'+i.toString(16).padStart(12,'0');
     const options = visibleChoices({...menu,comparison:{...menu.comparison,run}});
     const {shown,extra,locked} = groupReplies(menu.active.node,options);
-    assert.equal(shown.length,3);
-    assert.ok(shown.some(row => row.choice.id === 'pause'));
-    assert.ok([...shown,...extra].every(row => !row.locked));
+    assert.deepEqual(shown,options.filter(row => !row.locked));
+    assert.deepEqual(extra,[]);
     assert.deepEqual(locked,options.filter(row => row.locked));
-    const ids = rows => rows.map(row => row.choice.id).sort();
-    assert.deepEqual(ids([...shown,...extra]),ids(options.filter(row => !row.locked)));
-    if (courses.length) assert.ok(courses.includes(shown.at(-1).course.id));
-    if (courses.includes('observation')) assert.equal(shown.at(-1).choice.id,'observation');
+    assert.deepEqual(shown.slice(0,3).map(row => row.choice.id).sort(),['base','pause','resources']);
+    assert.deepEqual(shown.slice(3).map(row => row.course.id).sort(),courses.filter(id=>id!=='values').sort());
   }
   const paused = reply(menu,'pause');
   assert.equal(paused.active.node,courses.includes('observation') ? 'V3-03P' : 'V3-04');
