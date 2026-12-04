@@ -28,6 +28,7 @@ jobs:
           node tests/choice-intent.test.mjs
           node tests/achievements.test.mjs
           node tests/playtest.test.mjs
+          node tests/feedback-inbox.test.mjs
           node tests/comparison.test.mjs
           node tests/vera-author-criterion.test.mjs
       - name: Upload release and restart the app
@@ -45,6 +46,10 @@ jobs:
             if curl -fsS --max-time 10 -D "$RUNNER_TEMP/psysim-headers" -o "$RUNNER_TEMP/psysim-home" "${GAME_URL}?release=${GITHUB_SHA}" &&
                grep -Fqi "x-psysim-release: ${GITHUB_SHA}" "$RUNNER_TEMP/psysim-headers" &&
                grep -q 'Симулятор психолога' "$RUNNER_TEMP/psysim-home"; then
+              test "$(curl -sS --max-time 20 -D "$RUNNER_TEMP/inbox-headers" -o /dev/null -w '%{http_code}' "${GAME_URL}feedback/")" = 401
+              grep -Fqi 'Basic realm="Psysim feedback"' "$RUNNER_TEMP/inbox-headers"
+              test "$(curl -sS --max-time 20 -u owner:deploy-check -o "$RUNNER_TEMP/inbox-denied" -w '%{http_code}' "${GAME_URL}feedback/")" = 401
+              grep -Fq 'Проверьте логин и пароль.' "$RUNNER_TEMP/inbox-denied"
               curl -fsS --max-time 20 "${GAME_URL}app.js" | grep 'earnedAchievements' >/dev/null
               curl -fsS --max-time 20 "${GAME_URL}assets/office-portrait.webp" -o "$RUNNER_TEMP/psysim-office.webp"
               test "$(file --brief --mime-type "$RUNNER_TEMP/psysim-office.webp")" = image/webp

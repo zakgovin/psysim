@@ -25,3 +25,4 @@ const bindings = {shareCards,shareCSS,reportPages,reasons,generalReasons,sceneId
 const header = Object.entries(bindings).map(([key,value])=>'const '+key+' = '+JSON.stringify(value)+';').join('\n');
 const worker = await readFile(new URL('../worker/api.js',import.meta.url),'utf8');
 await writeFile(url('server/index.js'),header+'\n'+worker);
+await copyFile(new URL('../worker/feedback-inbox.mjs',import.meta.url),url('server/feedback-inbox.mjs'));

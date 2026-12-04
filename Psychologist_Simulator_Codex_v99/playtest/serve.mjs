@@ -4,6 +4,7 @@ import {readFile, mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {extname, resolve, sep} from 'node:path';
 import worker from './server/index.js';
+import {feedbackInbox} from './server/feedback-inbox.mjs';
 
 const port = Number(process.env.PSYSIM_PUBLIC_URL ? (process.env.PORT ?? 8765) : (process.argv[2] ?? 8765));
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Укажите порт от 1 до 65535.');
@@ -67,9 +68,14 @@ const server = createServer(async(req,res)=>{
     }
     // Passenger may strip the mount directory before forwarding a request.
     if (!url.pathname.startsWith(basePath)) url.pathname = basePath+url.pathname.slice(1);
+    if (url.pathname === basePath+'feedback') {
+      res.writeHead(308,{location:publicURL.href+'feedback/'+url.search}).end();return;
+    }
     const request = new Request(url,{method:req.method,headers:req.headers,
       ...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})});
-    const response = await worker.fetch(request,{DB,ASSETS,BASE_PATH:basePath});
+    const response = url.pathname === basePath+'feedback/'
+      ? await feedbackInbox(request,db,local)
+      : await worker.fetch(request,{DB,ASSETS,BASE_PATH:basePath});
     if (process.env.PSYSIM_RELEASE) res.setHeader('X-Psysim-Release',process.env.PSYSIM_RELEASE);
     res.writeHead(response.status,Object.fromEntries(response.headers));
     res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
