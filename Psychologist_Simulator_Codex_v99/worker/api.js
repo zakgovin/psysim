@@ -1,6 +1,8 @@
 // The deploy build injects the compact catalogue and the cohort constants into this module.
-const runPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-const validRun = id => typeof id === 'string' && runPattern.test(id);
+const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const validUUID = id => typeof id === 'string' && uuidPattern.test(id);
+// Saves created before launch have a bare UUID and can still send feedback.
+const validRun = id => typeof id === 'string' && validUUID(id.replace(/^release-/,''));
 const json = (data, status=200) => Response.json(data,{status,headers:{'cache-control':'no-store'}});
 function requireInput(condition) {
   if (!condition) throw new TypeError('Invalid input');
@@ -123,7 +125,7 @@ function surveyResults(results) {
 }
 function validatedFeedback(input) {
   const {id,version,run,completed,kind,testRun} = input;
-  requireInput(validRun(id) && [cohort,previousCohort].includes(version) && (run===null || validRun(run)) &&
+  requireInput(validUUID(id) && [cohort,previousCohort].includes(version) && (run===null || validRun(run)) &&
     Number.isInteger(completed) && completed>=0 && completed<=9 && typeof testRun==='boolean');
   const clean=(v,limit)=>{requireInput(typeof v==='string' && v.length<=limit);return v.trim();};
   const detail=clean(input.detail,2000), review=clean(input.review,3000);

@@ -54,7 +54,7 @@ const db=new DatabaseSync(':memory:');
 for (const migration of ['0000_shared_decisions','0001_playtest']) db.exec(readFileSync(new URL('../drizzle/'+migration+'.sql',import.meta.url),'utf8'));
 // D1's batch contract is atomic. Exercise the actual Worker SQL against SQLite.
 const binding={
-  prepare(sql){return {bind(...values){return {sql,values};}};},
+  prepare(sql){return {bind(...values){return {sql,values,run:()=>db.prepare(sql).run(...values)};}};},
   async batch(statements){
     db.exec('BEGIN');
     try {
@@ -68,6 +68,32 @@ async function call(action,body,status=200) {
   const res=await worker.fetch(req,{DB:binding});assert.equal(res.status,status);return res.json();
 }
 const pack=(id,key)=>({run:id,...structuredClone(meetings[key])});
+// Simulate the installed database, including a tester who still has queued reports.
+const prelaunch=crypto.randomUUID();
+const milestone={run:prelaunch,version:cohort,events:[{kind:'game',target:'started',occurred:1}]};
+const feedbackRows=()=>db.prepare('SELECT * FROM playtest_feedback ORDER BY id').all();
+for(const meeting of ['M1','M2','M3']) await call('meeting',pack(prelaunch,meeting));
+await call('events',milestone);
+db.exec(readFileSync(new URL('../drizzle/0003_survey_results.sql',import.meta.url),'utf8'));
+await call('feedback',{id:crypto.randomUUID(),run:prelaunch,version:cohort,kind:'survey',purchase:'yes',
+  completed:3,testRun:false,detail:'',review:'Отзыв из плейтеста'});
+await call('feedback',{id:crypto.randomUUID(),run:prelaunch,version:cohort,kind:'issue',page:'home',
+  reason:'text',context:[],completed:3,testRun:false,detail:'Сообщение из плейтеста',review:''});
+const feedbackBefore=feedbackRows();
+const statsTables=['meeting_reports','comparison_votes','playtest_events'];
+function statsCounts(){return statsTables.map(table=>db.prepare('SELECT COUNT(*) AS n FROM '+table).get().n);}
+assert.ok(statsCounts().every(count=>count>0));
+db.exec(readFileSync(new URL('../drizzle/0004_public_launch.sql',import.meta.url),'utf8'));
+assert.deepEqual(statsCounts(),[0,0,0]);
+for(const id of [prelaunch, crypto.randomUUID()]){
+  for(const meeting of ['M1','M2','M3']) await call('meeting',pack(id,meeting));
+  await call('events',{...milestone,run:id});
+}
+assert.deepEqual(statsCounts(),[0,0,0]);
+assert.deepEqual(feedbackRows(),feedbackBefore);
+await call('events',{...milestone,run});
+assert.deepEqual(statsCounts(),[0,0,1]);
+
 const skill={version:cohort,node:'M2-04',choice:'scale'};
 const last=cards.find(r=>r.node==='M3-ending');
 const counts=async(id=null)=>(await call('summary',{run:id,rows:[skill,last]})).samples;
@@ -77,7 +103,7 @@ assert.deepEqual(await counts(),[null,null]);
 const outcomeCounts=async (...rows)=>(await call('outcomes',{rows})).samples;
 assert.deepEqual(await outcomeCounts(last),[null]);
 await call('outcomes',{rows:[skill]},400);
-const first=crypto.randomUUID();
+const first='release-'+crypto.randomUUID();
 const otherEnding={...last,choice:last.choice==='pause'?'continue':'pause'};
 await call('meeting',pack(first,'M3'));
 await call('meeting',pack(first,'M1'));
@@ -89,7 +115,7 @@ await call('exclude',{run:first});
 assert.deepEqual(await outcomeCounts(last),[null]);
 const peers=[];
 for (let i=0;i<minPeers;i++) {
-  const id=crypto.randomUUID();peers.push(id);
+  const id='release-'+crypto.randomUUID();peers.push(id);
   const p=pack(id,'M2');
   if (i%2) p.decisions.find(d=>d.node===skill.node).choice='base';
   await call('meeting',p);
@@ -109,7 +135,7 @@ db.exec(backfill);db.exec(backfill);
 assert.deepEqual(await samples(),storyCounts);
 const modernA3=pack(run,'A3');
 const modernVersion=modernA3.version;
-const oldA3={...modernA3,version:cohort,run:crypto.randomUUID(),decisions:[{node:'A3-04',choice:'choice',options:['choice','condition']}]};
+const oldA3={...modernA3,version:cohort,run:'release-'+crypto.randomUUID(),decisions:[{node:'A3-04',choice:'choice',options:['choice','condition']}]};
 await call('meeting',modernA3);await call('meeting',oldA3);
 await call('meeting',{...modernA3,version:cohort},400);
 await call('meeting',{...oldA3,version:modernVersion},400);
@@ -121,7 +147,7 @@ conflicting.decisions.find(d=>d.node===skill.node).choice='body';
 await call('meeting',conflicting);
 assert.deepEqual((await counts(run))[0],{matched:5,total:10});
 for (let i=0;i<3;i++) {
-  const id=crypto.randomUUID(),p=pack(id,'M2'),d=p.decisions.find(d=>d.node===skill.node);
+  const id='release-'+crypto.randomUUID(),p=pack(id,'M2'),d=p.decisions.find(d=>d.node===skill.node);
   d.choice='base';d.options=['base','body'];
   await call('meeting',p);
 }

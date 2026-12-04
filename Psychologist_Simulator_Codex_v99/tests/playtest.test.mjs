@@ -9,7 +9,7 @@ import '../scripts/build.mjs';
 const {default:worker}=await import('../dist/server/index.js');
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const db=new DatabaseSync(':memory:');
-for(const f of ['0000_shared_decisions','0001_playtest','0003_survey_results'])db.exec(read('../drizzle/'+f+'.sql'));
+for(const f of ['0000_shared_decisions','0001_playtest','0003_survey_results','0004_public_launch'])db.exec(read('../drizzle/'+f+'.sql'));
 const binding={
   prepare(sql){return {bind(...args){const statement=db.prepare(sql);return {
     run:()=>statement.run(...args),all:()=>statement.all(...args)

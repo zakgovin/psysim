@@ -3,8 +3,9 @@ import {followups,purchaseQuestion,purchaseLabels,reviewQuestion,reasons,general
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=96ecd5ef5edb';
-import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,groupReplies,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=99c92c603d64';
+import {speakerName, DATA,apply,fresh,validSave,currentScreen,visibleChoices,groupReplies,clientOutcomes,form,migrate,dialogueReference} from './engine.js?v=c2c890271098';
 const KEY='cabinet.prototype.save.v4',app=document.querySelector('#app'),modal=document.querySelector('#modal');
+const localTools=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let save,view='home',problem='',noteClient='M',modalReturn=null,noteId=null,resetTarget='';
 // Only the last screens actually displayed belong in a report about a branch.
 let trail=[], trailKey='', trailRevision=-1, feedback=null, eventTimer=null;
@@ -162,7 +163,15 @@ const helpNames={library:'Библиотека',training:'Обучение',note
 const helpButton=key=>`<button class="help-button" data-help="${key}" aria-label="Подсказка: ${helpNames[key]}">?</button>`;
 const pageHead=(title,key)=>`<div class="page-head section-heading"><h1>${esc(title)}</h1>${helpButton(key)}</div>`;
 function showHelp(key){openModal(helpNames[key],`<p>${helpText[key]}</p>`);}
-function load(){const raw=localStorage.getItem(KEY);if(!raw)return fresh();const parsed=JSON.parse(raw);if(!validSave(parsed))throw Error('Сохранение не соответствует этой версии игры. Оно сохранено без изменений.');return migrate(parsed);}
+function load() {
+  const raw=localStorage.getItem(KEY);
+  if (!raw) return fresh();
+  const parsed=JSON.parse(raw);
+  if (!validSave(parsed)) throw Error('Сохранение не соответствует этой версии игры. Оно сохранено без изменений.');
+  const loaded=migrate(parsed);
+  if (!localTools && loaded.settings?.developer) loaded.settings.developer=false;
+  return loaded;
+}
 try{save=load();}catch(e){save=null;problem=e.message;}
 let sharedStats;
 try {sharedStats=comparisonSync(window.localStorage,()=>save?.comparison?.run);} catch {}
@@ -258,6 +267,7 @@ function restorePage() {
     && route.meeting===(save.active?.meeting ?? null);
   const page=valid ? route.page : 'home';
   view=['home','notebook','settings','reset','library','training','note','feedback'].includes(page) ? page : 'home';
+  if (!localTools && view==='reset') view='settings';
   if (save?.active && ['library','training','note'].includes(view)) view='home';
   noteId=view==='note' ? route.id : null;
   if (view==='note' && !save.ownedNotes.includes(noteId)) view='library';
@@ -265,7 +275,7 @@ function restorePage() {
   if (view==='feedback') {
     const back=history.state?.feedbackBack;
     if (!feedback && back) {
-      view=back.page; noteId=back.id;
+      view=back.page==='reset' && !localTools ? 'settings' : back.page; noteId=back.id;
       feedback=feedbackDraft(history.state.feedbackKind==='survey' ? 'survey' : 'issue'); view='feedback';
     }
     if (!feedback) view='home';
@@ -627,23 +637,24 @@ function settingsPage() {
            <div><dt>Подтвердить ответ</dt><dd><kbd>Пробел</kbd></dd></div>
          </dl>
        </section>
-       <section class="settings-group" aria-labelledby="testing-heading">
+       ${localTools?`<section class="settings-group" aria-labelledby="testing-heading">
          <h2 id="testing-heading">Для тестирования</h2>
          <label class="settings-toggle"><input type="checkbox" id="developer-mode" aria-describedby="developer-description" ${save.settings.developer ? 'checked' : ''}>Режим разработчика</label>
          <p class="quiet settings-description" id="developer-description">Показывает номера реплик и позволяет вернуться к пройденной сцене через сброс прогресса.</p>
-       </section>
-       <section class="settings-group"><h2>Обратная связь</h2><button class="secondary" data-survey>Оставить отзыв об игре</button></section>
-       <section class="settings-group" aria-labelledby="progress-heading">
+       </section>`:''}
+       <section class="settings-group"><h2>Обратная связь</h2>
+         <p class="quiet">Для статистики встречи, решения, открытые заметки и купленные курсы записываются под случайным номером прохождения. Ваше игровое имя передаётся с отзывом.</p>
+         <button class="secondary" data-survey>Оставить отзыв об игре</button></section>
+       ${localTools?`<section class="settings-group" aria-labelledby="progress-heading">
          <h2 id="progress-heading">Прогресс</h2>
-         <p class="quiet">Для статистики сохраняются пройденные эпизоды, решения, открытые заметки и купленные курсы. У прохождения случайный номер. Игровое имя передаётся с отзывом. Блокнот хранится на устройстве.</p>
          <button class="secondary settings-reset" id="reset-progress">Сбросить прогресс</button>
-       </section>
+       </section>`:''}
      </div>
      <footer class="settings-credit">Идея и реализация — Захар Говин с помощью ChatGPT</footer>
    </section>`);
- document.querySelector('#developer-mode').onchange=e=>{dispatch({type:'settings',developer:e.currentTarget.checked},rev);document.querySelector('#developer-mode')?.focus({preventScroll:true});};
+ document.querySelector('#developer-mode')?.addEventListener('change',e=>{dispatch({type:'settings',developer:e.currentTarget.checked},rev);document.querySelector('#developer-mode')?.focus({preventScroll:true});});
  document.querySelector('#large-text').onchange=e=>{dispatch({type:'settings',large:e.currentTarget.checked},rev);document.querySelector('#large-text')?.focus({preventScroll:true});};
- document.querySelector('#reset-progress').onclick=()=>{resetTarget='';if(save.settings.developer)dispatch({type:'prepareSceneReset'},rev);visit('reset');render();window.scrollTo(0,0);};
+ document.querySelector('#reset-progress')?.addEventListener('click',()=>{resetTarget='';if(save.settings.developer)dispatch({type:'prepareSceneReset'},rev);visit('reset');render();window.scrollTo(0,0);});
 }
 function resetPage(){if(!save.settings.developer||!save.sceneCheckpoints.some(c=>c.active.node===resetTarget))resetTarget='';const rev=save.revision;shell(`<section class="settings-page reset-page"><button class="text-button" id="reset-back">← Настройки</button><h1>Сбросить прогресс?</h1>${save.settings.developer?`<label class="reset-target" for="reset-target">Вернуться к началу<select id="reset-target"><option value="">Всей игры</option>${save.sceneCheckpoints.map(c=>`<option value="${esc(c.active.node)}" ${resetTarget===c.active.node?'selected':''}>${esc(c.active.node)} — ${{M:'Марина',A:'Антон',V:'Вера'}[c.active.meeting[0]]}</option>`).join('')}</select></label><p class="quiet">Доступны посещённые сцены.</p>`:''}<p class="reset-description">${resetTarget?`Игра продолжится с начала ${esc(resetTarget)}. Последующие решения будут сброшены.`:'Игра начнётся заново, с создания персонажа.'}</p><div class="reset-slider"><span class="reset-hint">Проведите вправо</span><button class="reset-handle" role="slider" aria-label="Сбросить прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="reset-keyboard">${icon('arrow')}</button></div><span class="sr-only" id="reset-keyboard">Переместите кнопку до конца вправо. С клавиатуры: стрелка вправо до 100 процентов, затем Enter.</span></section>`);
  document.querySelector('#reset-target')?.addEventListener('change',e=>{resetTarget=e.target.value;render();});

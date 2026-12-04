@@ -59,7 +59,9 @@ jobs:
               grep -Fq 'Таких встреч — 4 из 9.' "$RUNNER_TEMP/psysim-award.html"
               curl -fsS --max-time 20 "${GAME_URL}assets/achievements/one-example.jpg?v=6" -o "$RUNNER_TEMP/psysim-award.jpg"
               test "$(file --brief --mime-type "$RUNNER_TEMP/psysim-award.jpg")" = image/jpeg
-              curl -fsS --max-time 20 -H 'Content-Type: application/json' -d '{"rows":[{"version":"0.10-decisions-6","node":"M3-ending","choice":"continue"}]}' "${GAME_URL}api/comparison/outcomes" | jq -e '(.samples | length) == 1 and (.samples[0] | . == null or (.total >= 1 and .matched >= 0 and .matched <= .total))'
+              curl -fsS --max-time 20 -H 'Content-Type: application/json' \
+                -d '{"rows":[{"version":"0.10-decisions-6","node":"M3-ending","choice":"continue"},{"version":"0.10-anton-concert-4","node":"A3-ending","choice":"pause"},{"version":"0.10-decisions-6","node":"V3-ending","choice":"not_ready"}]}' \
+                "${GAME_URL}api/comparison/outcomes" | jq -ce '.samples | select(length == 3 and all(. == null or (.total >= 1 and .matched >= 0 and .matched <= .total)))'
               exit 0
             fi
             sleep 5

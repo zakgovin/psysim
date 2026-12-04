@@ -699,7 +699,7 @@ export function apply(current,action) {
     }
     case 'reset': return {...fresh(),revision:save.revision+1};
     case 'setup':
-      requireThat(!save.profile&&['male','female'].includes(action.gender),'Персонаж уже создан.');save.comparison={run:crypto.randomUUID(),excluded:false,meetings:{}};save.profile={name:(action.name||'').trim().slice(0,40)||'Психолог',gender:action.gender};break;
+      requireThat(!save.profile&&['male','female'].includes(action.gender),'Персонаж уже создан.');save.comparison={run:'release-'+crypto.randomUUID(),excluded:false,meetings:{}};save.profile={name:(action.name||'').trim().slice(0,40)||'Психолог',gender:action.gender};break;
     case 'tutorialVisit': requireThat(!save.active&&['library','notebook','training'].includes(action.page),'Раздел недоступен.');save.tutorial[action.page+'Visited']=true;break;
     case 'tutorialNext': requireThat(!save.active,'Сейчас идёт встреча.');if(save.tutorial.stage==='library'){requireThat(save.tutorial.libraryVisited,'Сначала загляните в Библиотеку.');save.tutorial.stage='notebook';}else if(save.tutorial.stage==='notebook'){requireThat(save.tutorial.notebookVisited,'Сначала загляните в Блокнот.');save.tutorial.stage='done';}break;
     case 'start': {
