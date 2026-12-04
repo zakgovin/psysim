@@ -30,11 +30,12 @@ try {
   assert.equal((await visit('',password,'POST')).status,405);
 
   db.exec(await readFile(new URL('../drizzle/0001_playtest.sql', import.meta.url),'utf8'));
-  assert.match(await (await visit('',password)).text(),/Сообщений пока нет/);
   const insert = db.prepare(`INSERT INTO playtest_feedback
     (id, version, completed, kind, review, detail, location, context, reason, purchase)
     VALUES (?, 'test', 3, ?, ?, ?, ?, ?, ?, ?)`);
   for (let i=1;i<=26;i++) insert.run(String(i),'survey','Форма '+i,'Добавьте встречу',null,null,null,'yes');
+  db.exec(await readFile(new URL('../drizzle/0003_survey_results.sql', import.meta.url),'utf8'));
+  assert.match(await (await visit('?kind=issue',password)).text(),/Сообщений пока нет/);
   insert.run('issue','issue','','Текст сообщения','V2-00 / реплика 3',
     JSON.stringify([{ref:'V2-00 / реплика 3',speaker:'Вера',text:'Текст <примера>'}]),'continuity',null);
   const html = await (await visit('',password)).text();
@@ -44,7 +45,7 @@ try {
   const surveys = await (await visit('?kind=survey',password)).text();
   assert.ok(!surveys.includes('Текст сообщения') && surveys.includes('Форма 26'));
   const older = await (await visit('?kind=survey&before=1',password)).text();
-  assert.ok(older.includes('Форма 1</p>') && !older.includes('Более ранние сообщения'));
+  assert.ok(older.includes('Форма 1</dd>') && !older.includes('Более ранние сообщения'));
   const issues = await visit('?kind=issue',password);
   assert.equal(issues.status,200);
   assert.match(issues.headers.get('cache-control'),/no-store/);
@@ -52,6 +53,21 @@ try {
   assert.ok(text.includes('Реплика не связана с предыдущей') && !text.includes('Форма 26'));
   assert.equal((await visit('',password,'HEAD')).body,null);
   assert.equal((await readFile(path,'utf8')).trim(),password);
+  assert.match(older,/Завершено встреч <b>3 из 9/);
+  assert.ok(!older.includes('<h2>Мира</h2>') && !older.includes('<details class="results">'));
+  db.prepare('UPDATE playtest_feedback SET player_name=?,stage=?,completed=9,final_results=? WHERE id=?')
+    .run('Мира','Прохождение завершено',JSON.stringify({clients:[
+      {meeting:'M3',achieved:true,detail:'Персональный итог <Марины>',ending:'Марина хочет продолжить встречи.'},
+      {meeting:'A3',achieved:false,detail:'Позже',ending:null},
+      {meeting:'V3',achieved:false,detail:'Пауза',ending:null}
+    ],awards:['Возьмём вторник']}),'26');
+  const updated=await (await visit('?kind=survey',password)).text();
+  assert.match(updated,/<h2>Мира<\/h2>/);
+  assert.match(updated,/Прохождение завершено/);
+  assert.match(updated,/Купили бы вы полную версию игры\?[\s\S]*?<dd>Да<\/dd>[\s\S]*?Что вам хотелось бы увидеть[\s\S]*?<dd>Добавьте встречу<\/dd>[\s\S]*?Поделитесь впечатлениями[\s\S]*?<dd>Форма 26<\/dd>/);
+  assert.match(updated,/1 из 3/);
+  assert.match(updated,/Персональный итог &lt;Марины&gt;/);
+  assert.match(updated,/Возьмём вторник/);
   console.log('Verified private access, existing feedback, issue context, filters and pagination.');
 } finally {
   db.close();

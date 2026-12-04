@@ -109,16 +109,38 @@ async function recordEvents(db,run,version,events) {
     SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM excluded_runs WHERE run=?)`);
   await db.batch(events.map(e=>insert.bind(run,version,e.kind,e.target,e.occurred,run)));
 }
+function surveyResults(results) {
+  requireInput(Array.isArray(results.clients) && results.clients.length===3 && Array.isArray(results.awards));
+  const clients=results.clients.map(({meeting,achieved,detail,ending},index)=>{
+    requireInput(meeting===['M3','A3','V3'][index] && typeof achieved==='boolean' &&
+      typeof detail==='string' && detail.length>0 && detail.length<=2000 &&
+      (ending===null || (typeof ending==='string' && Object.hasOwn(endings[meeting],ending))));
+    return {meeting,achieved,detail,ending:ending===null?null:endings[meeting][ending]};
+  });
+  requireInput(results.awards.length<=Object.keys(shareCards).length &&
+    new Set(results.awards).size===results.awards.length && results.awards.every(id=>typeof id==='string' && Object.hasOwn(shareCards,id)));
+  return JSON.stringify({clients,awards:results.awards.map(id=>shareCards[id].title)});
+}
 function validatedFeedback(input) {
   const {id,version,run,completed,kind,testRun} = input;
   requireInput(validRun(id) && [cohort,previousCohort].includes(version) && (run===null || validRun(run)) &&
     Number.isInteger(completed) && completed>=0 && completed<=9 && typeof testRun==='boolean');
   const clean=(v,limit)=>{requireInput(typeof v==='string' && v.length<=limit);return v.trim();};
   const detail=clean(input.detail,2000), review=clean(input.review,3000);
-  let purchase=null, reason=null, location=null, context=null;
+  let purchase=null, reason=null, location=null, context=null, playerName=null, stage=null, results=null;
   if (kind==='survey') {
     purchase=input.purchase;
     requireInput([null,'yes','no','unsure'].includes(purchase) && (purchase || review || detail));
+    if (typeof input.page==='string' && Object.hasOwn(reportPages,input.page)) location=reportPages[input.page];
+    if (input.survey!==undefined) {
+      playerName=clean(input.survey.name,40);
+      stage=clean(input.survey.stage,120);
+      requireInput(playerName && stage && location);
+      if (input.page==='final') {
+        requireInput(completed===9);
+        results=surveyResults(input.survey.results);
+      } else requireInput(input.survey.results==null);
+    }
   } else {
     requireInput(kind==='issue' && Array.isArray(input.context) && input.context.length<=5);
     // Older open forms can still submit the retired interface option.
@@ -136,13 +158,14 @@ function validatedFeedback(input) {
     });
     context=JSON.stringify(screens);location=inSession?screens.at(-1).ref:reportPages[page];
   }
-  return {id,version,run,completed,kind,purchase,reason,detail,review,location,context,testRun};
+  return {id,version,run,completed,kind,purchase,reason,detail,review,location,context,testRun,playerName,stage,results};
 }
 async function recordFeedback(db,f) {
   await db.prepare(`INSERT OR IGNORE INTO playtest_feedback
-    (id,version,run,completed,kind,purchase,reason,detail,review,location,context,test_run)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,? OR EXISTS(SELECT 1 FROM excluded_runs WHERE run=?))`)
-    .bind(f.id,f.version,f.run,f.completed,f.kind,f.purchase,f.reason,f.detail,f.review,f.location,f.context,Number(f.testRun),f.run).run();
+    (id,version,run,completed,kind,purchase,reason,detail,review,location,context,player_name,stage,final_results,test_run)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,? OR EXISTS(SELECT 1 FROM excluded_runs WHERE run=?))`)
+    .bind(f.id,f.version,f.run,f.completed,f.kind,f.purchase,f.reason,f.detail,f.review,f.location,f.context,
+      f.playerName,f.stage,f.results,Number(f.testRun),f.run).run();
 }
 
 function sharedAchievement(request,url,basePath,slug,legacy=false) {

@@ -1,5 +1,5 @@
 import {earnedAchievements,achievementURL,achievementShareText,achievementShareLinks,shareAchievement} from './achievements.js?v=f4e2e92e0969';
-import {followups,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a1b030067033';
+import {followups,purchaseQuestion,purchaseLabels,reviewQuestion,reasons,generalReasons,reportPages,trackScreen,playtestEvents} from './playtest.js?v=a22229618d93';
 import {cohort,endingRow} from './comparison.js?v=c0dc421056b2';
 import {comparisonSync,requestComparison} from './comparison-sync.js?v=c8b7080110e9';
 import {characterFor} from './characters.js?v=96ecd5ef5edb';
@@ -39,12 +39,24 @@ function feedbackOrigin() {
   if (save.receipt) return 'receipt';
   return save.completed.length===9 ? 'final' : 'home';
 }
+function surveyStage() {
+  const meeting=save.active?.meeting ?? save.receipt?.meeting;
+  if(meeting) {
+    const ordinal=['первой','второй','третьей'][Number(meeting[1])-1];
+    const client={M:'Мариной',A:'Антоном',V:'Верой'}[meeting[0]];
+    return `${save.receipt?'После':'Во время'} ${ordinal} встречи с ${client}`;
+  }
+  if(save.completed.length===DATA.order.length) return 'Прохождение завершено';
+  if(save.completed.length) return 'Между встречами';
+  return save.tutorial.stage==='done'?'Перед первой встречей':'Знакомство с кабинетом';
+}
 function feedbackDraft(kind) {
   const back=view, origin=feedbackOrigin();
   const context=kind==='issue' && origin==='session' ? structuredClone(trail) : [];
   return {id:crypto.randomUUID(),kind,back,origin,context,run:save.comparison?.run ?? null,
     windowY:window.scrollY,workspaceY:app.querySelector('.workspace')?.scrollTop,
     version:cohort,testRun:!!save.comparison?.excluded,completed:save.completed.length,
+    survey:kind==='survey'?{name:save.profile.name,stage:surveyStage()}:null,
     purchase:null,reason:null,detail:'',review:'',sending:false};
 }
 function openFeedback(kind) {
@@ -66,10 +78,11 @@ function feedbackForm(d) {
   const radios=(name,choices,value)=>Object.entries(choices).map(([k,v])=>
     `<label><input type="radio" name="${name}" value="${k}" ${value===k?'checked':''}> ${esc(v)}</label>`).join('');
   const field=(key,title,max)=>`<label class="feedback-field" ${key==='detail'&&!issue&&!d.purchase?'hidden':''}><span>${esc(title)}</span><textarea name="${key}" maxlength="${max}" rows="3">${esc(d[key])}</textarea></label>`;
-  return `<form id="playtest-form"><fieldset><legend>${issue?'Что случилось?':'Купили бы вы полную версию игры?'}</legend><div class="feedback-radios${issue?' issue-reasons':''}">
-      ${issue?radios('reason',d.origin==='session'?reasons:generalReasons,d.reason):radios('purchase',{yes:'Да',no:'Нет',unsure:'Пока не знаю'},d.purchase)}</div></fieldset>
+  return `<form id="playtest-form"><fieldset><legend>${issue?'Что случилось?':purchaseQuestion}</legend><div class="feedback-radios${issue?' issue-reasons':''}">
+      ${issue?radios('reason',d.origin==='session'?reasons:generalReasons,d.reason):radios('purchase',purchaseLabels,d.purchase)}</div></fieldset>
     ${field('detail',issue?'Комментарий, если хотите':followups[d.purchase] ?? '',2000)}
-    ${issue?'':field('review','Поделитесь впечатлениями о прототипе. Что понравилось, а что хотелось бы изменить?',3000)}
+    ${issue?'':field('review',reviewQuestion,3000)}
+    ${issue?'':`<small>В отзыве автор увидит ваше игровое имя и этап прохождения${d.origin==='final'?', а также итоги игры':''}.</small>`}
     <p class="quiet" role="status" data-feedback-status>${esc(d.status ?? '')}</p>
     <button type="submit" class="primary" ${d.sending?'disabled':''}>${issue?'Отправить и вернуться':'Отправить отзыв'}</button></form>`;
 }
@@ -107,6 +120,7 @@ function bindFeedback(d,inline){
     const read=k=>String(formData.get(k) ?? '').trim();
     const body={id:d.id,kind:d.kind,version:d.version,run:d.run,completed:d.completed,testRun:d.testRun,
       purchase:read('purchase')||null,reason:read('reason')||null,detail:read('detail'),review:read('review'),context:d.context,page:d.origin};
+    if(!issue) body.survey=d.survey;
     if (!(issue?(body.reason||body.detail):(body.purchase||body.detail||body.review))) {
       status.textContent=issue?'Выберите причину или напишите комментарий.':'Выберите ответ или напишите пару слов.';return;
     }
@@ -479,6 +493,10 @@ function finalScreen(){
     finalSurvey=feedbackDraft('survey');
     try {finalSurvey.sent=localStorage.getItem('cabinet.final-review/'+run)==='sent';} catch {}
   }
+  finalSurvey.survey.results={
+    clients:outcomes.map(outcome=>({...outcome,ending:endingRow(save,outcome.meeting)?.choice ?? null})),
+    awards:cards.map(card=>card.id)
+  };
   shell(`<div class="final-page">
     <div class="result-summary">
       <p class="result-caption">Сколько клиентов решили, что делать дальше?</p>
@@ -617,7 +635,7 @@ function settingsPage() {
        <section class="settings-group"><h2>Обратная связь</h2><button class="secondary" data-survey>Оставить отзыв об игре</button></section>
        <section class="settings-group" aria-labelledby="progress-heading">
          <h2 id="progress-heading">Прогресс</h2>
-         <p class="quiet">Для статистики сохраняются пройденные эпизоды, решения, открытые заметки и купленные курсы. У прохождения случайный номер. Имя и Блокнот остаются на устройстве.</p>
+         <p class="quiet">Для статистики сохраняются пройденные эпизоды, решения, открытые заметки и купленные курсы. У прохождения случайный номер. Игровое имя передаётся с отзывом. Блокнот хранится на устройстве.</p>
          <button class="secondary settings-reset" id="reset-progress">Сбросить прогресс</button>
        </section>
      </div>

@@ -17,7 +17,7 @@ await mkdir(local,{recursive:true});
 const db = new DatabaseSync(resolve(local,'browser.sqlite'));
 db.exec('PRAGMA busy_timeout=5000');
 db.exec('CREATE TABLE IF NOT EXISTS local_migrations(name TEXT PRIMARY KEY)');
-for (const name of ['0000_shared_decisions','0001_playtest','0002_story_decisions']) {
+for (const name of ['0000_shared_decisions','0001_playtest','0002_story_decisions','0003_survey_results']) {
   const sql = await readFile(new URL('./database/'+name+'.sql',import.meta.url),'utf8');
   db.exec('BEGIN IMMEDIATE');
   try {

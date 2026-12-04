@@ -52,5 +52,5 @@ SELECT version,purchase,answers,ROUND(100.0*answers/SUM(answers) OVER (PARTITION
 FROM counts ORDER BY version,purchase;
 
 -- Свободные отзывы и замечания доступны владельцу проекта.
-SELECT kind,location,reason,purchase,detail,review,context,completed,test_run
+SELECT kind,player_name,stage,location,reason,purchase,detail,review,final_results,context,completed,test_run
 FROM playtest_feedback ORDER BY created DESC,rowid DESC;

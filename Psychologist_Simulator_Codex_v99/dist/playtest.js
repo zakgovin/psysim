@@ -19,6 +19,9 @@ export const followups={
   no:'Почему вы бы не купили игру?',
   unsure:'От чего зависело бы ваше решение?'
 };
+export const purchaseQuestion='Купили бы вы полную версию игры?';
+export const purchaseLabels={yes:'Да',no:'Нет',unsure:'Пока не знаю'};
+export const reviewQuestion='Поделитесь впечатлениями о прототипе. Что понравилось, а что хотелось бы изменить?';
 export function trackScreen(trail,screen) {
   if (!screen || trail.at(-1)?.ref===screen.ref) return trail;
   return [...trail.slice(-4),screen];

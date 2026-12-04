@@ -59,7 +59,7 @@ def deploy():
                 files[path] = folder + "/" + path.relative_to(base).as_posix()
     for path in sorted((ROOT / "drizzle").glob("*.sql")):
         files[path] = "database/" + path.name
-    required = {"client/index.html", "client/app.js", "server/index.js", "database/0002_story_decisions.sql"}
+    required = {"client/index.html", "client/app.js", "server/index.js", "database/0003_survey_results.sql"}
     if not required.issubset(files.values()):
         raise ValueError("Incomplete build")
     # The cPanel startup file is CommonJS. Load the ES module inside its own package.

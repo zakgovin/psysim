@@ -9,7 +9,7 @@ import '../scripts/build.mjs';
 const {default:worker}=await import('../dist/server/index.js');
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const db=new DatabaseSync(':memory:');
-for(const f of ['0000_shared_decisions','0001_playtest'])db.exec(read('../drizzle/'+f+'.sql'));
+for(const f of ['0000_shared_decisions','0001_playtest','0003_survey_results'])db.exec(read('../drizzle/'+f+'.sql'));
 const binding={
   prepare(sql){return {bind(...args){const statement=db.prepare(sql);return {
     run:()=>statement.run(...args),all:()=>statement.all(...args)
@@ -83,6 +83,30 @@ for (const report of [{page:'home',context:[]},{page:'session',context:screens}]
   await post('feedback',{...base,...report,id,kind:'issue',reason:'text'});
   assert.equal(db.prepare('SELECT reason FROM playtest_feedback WHERE id=?').get(id).reason,'text');
 }
+const survey={name:'Мира',stage:'Во время первой встречи с Мариной'};
+const draft={...base,id:crypto.randomUUID(),page:'settings',survey,review:'Мой отзыв'};
+await post('feedback',draft);
+const surveyRow=id=>db.prepare('SELECT * FROM playtest_feedback WHERE id=?').get(id);
+assert.equal(surveyRow(draft.id).player_name,'Мира');
+assert.equal(surveyRow(draft.id).stage,survey.stage);
+assert.equal(surveyRow(draft.id).location,'Настройки');
+assert.equal(surveyRow(draft.id).final_results,null);
+const results={clients:[
+  {meeting:'M3',achieved:true,detail:'Первая развязка',ending:'continue'},
+  {meeting:'A3',achieved:false,detail:'Вторая развязка',ending:'pause'},
+  {meeting:'V3',achieved:false,detail:'Третья развязка',ending:null}
+],awards:['one-example']};
+const finalReview={...draft,id:crypto.randomUUID(),page:'final',completed:9,survey:{...survey,stage:'Прохождение завершено',results}};
+await post('feedback',finalReview);
+const final=JSON.parse(surveyRow(finalReview.id).final_results);
+assert.deepEqual(final.clients.map(c=>c.achieved),[true,false,false]);
+assert.equal(final.clients[0].ending,'Марина хочет продолжить встречи.');
+assert.equal(final.clients[2].ending,null);
+assert.deepEqual(final.awards,['Возьмём вторник']);
+await post('feedback',{...finalReview,page:'settings'},400);
+await post('feedback',{...finalReview,completed:8},400);
+await post('feedback',{...finalReview,survey:{...survey,results:{...results,clients:[]}}},400);
+assert.equal(surveyRow(problem.id).player_name,null);
 const storage=Object.create({getItem(k){return this[k]??null;},setItem(k,v){this[k]=v;},removeItem(k){delete this[k];}});
 let online=false;
 const delivered=[];
